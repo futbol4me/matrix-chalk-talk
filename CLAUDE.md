@@ -4,40 +4,52 @@ An interactive teaching page for an intro college linear algebra class. Students
 
 The whole app ships as **one self-contained HTML file** (`dist/index.html`): inline CSS and JS, the handwriting font embedded as base64, and two Google Fonts loaded from fonts.googleapis.com. No framework, no bundler.
 
+## Code style (keep it this way)
+
+The owner is learning from this code, so it is written for a beginning coder (see README.md for the overview and reading order):
+
+- Full-word names: verbs for functions (`buildMultiplyTab`), nouns for data, `isX` for booleans, UPPER_CASE for fixed tables. Math letters (`A`, `B`, `E`, `x`, `b`, `m`, `n`, `p`, `k`) stay when they match the textbook.
+- Every file starts with a header comment; every function has a short comment saying what it returns and why. Comments explain why, not what.
+- Techniques worth learning are marked with a `TRICK:` comment (2–4 lines). Add one when you use a new technique.
+- CSS classes, ids and `data-*` attributes are full words (`chalk-result`, `#ops-apply`, `data-matrix`). Id prefixes: `mul-`, `sys-`, `ops-`, `history-`, `pic-`, `board-`.
+- Prettier formats everything (`npm run format`; config in `.prettierrc`). Do not hand-format.
+- Bugs found along the way get fixed and mentioned, not just reported.
+
 ## Build and test
 
 ```
 npm install
 npm run build          # writes dist/index.html from src/
-npm test               # Playwright smoke tests; needs `npx playwright install chromium` once
+npm test               # Playwright tests, run on the installed Google Chrome
+npm run format         # Prettier
 ```
 
-Set `CHROME_PATH` to use an installed Chrome instead of Playwright's bundled one. Tests write screenshots to `test/*.png` (gitignored); look at them, they are the main check that a layout or animation change worked.
+The owner does not want extra installs on their laptop: tests use the installed Google Chrome (`channel: 'chrome'` in `test/run.js`), so do not run `npx playwright install` here. `CHROME_PATH` overrides the browser; the bundled Chromium is only a fallback for machines without Chrome. Do not install anything globally. Tests write screenshots to `test/*.png` (gitignored); look at them, they are the main check that a layout or animation change worked. `test/old/` holds scripts from before the rename; they no longer run.
 
-`build.js` concatenates, in this order: `core.js`, `multiply.js`, `eliminate.js`, `picture.js`, `main.js`. They share one global scope, so later files call functions from earlier ones directly.
+`build.js` concatenates, in this order: `core.js`, `multiply.js`, `equations.js`, `picture.js`, `main.js`. They share one global scope, so later files call functions from earlier ones directly.
 
 ## The three tabs
 
-Tabs are routed on the URL hash: `#multiply`, `#equations`, `#picture`.
+Tabs are routed on the URL hash: `#multiply`, `#equations`, `#picture`. Each tab has a state object, a build function (redraw everything), a paint function (highlights, captions, ghosts, board only), a board-lines function, and an init function. Handlers change state, then call build or paint.
 
-- **Multiply** (`multiply.js`, state object `mul`): AB read three ways: Columns, Rows, Column × row. Numbers or Symbols, editable entries, resizable shapes (1 to 4), presets, Practice mode (students type AB's entries).
-- **Equations** (`eliminate.js`, state object `el`; the file name is historical): top half shows Ax⃗ = b⃗ as a system of equations. Bottom half is an editable matrix E acting on [A | b]; each row of E is read out as a row operation (R₂ → −2R₁ + 1R₂ + 0R₃) and as the equation it produces. Applying E builds a step history; stepping through it shows the product of all the E's, which becomes A⁻¹ when the system is solved.
-- **Picture** (`picture.js`, state object `pic`): 2D plot of Ax⃗ as a tip-to-tail walk along A's columns, with draggable column tips.
+- **Multiply** (`multiply.js`, state `multiplyTab`): AB read three ways, views `'columns'`, `'rows'`, `'pieces'` (Column × row). Display `'numbers'` or `'symbols'`, editable entries, resizable shapes (1 to 4), presets, Practice mode (students type AB's entries). Clicking an entry of AB pins it and replays its dot-product flight.
+- **Equations** (`equations.js`, state `equationsTab`): top half (`sys-`) shows Ax⃗ = b⃗ as a system of equations. Bottom half (`ops-`) is an editable matrix E acting on [A | b]; each row of E is read out as a row operation (R₂ → −2R₁ + 1R₂ + 0R₃) and as the equation it produces. Applying E adds to `steps`; the current system is always recomputed from the original plus `steps` (`systemAfterSteps`). The history (`history-`) shows the product of all the E's, which becomes A⁻¹ when the system is solved. Clicking a row replays its flight.
+- **Picture** (`picture.js`, state `pictureTab`): 2D plot of Ax⃗ as a tip-to-tail walk along A's columns, with draggable column tips.
 
 ## Core pieces (`core.js`)
 
-- `F`: exact fractions. All arithmetic is exact; never use floats for matrix entries.
-- `Mx`: matrix helpers (multiply, identity, compare, parse). `detF` for determinants, `describeElem` recognizes elementary/permutation/diagonal matrices.
-- `ProductView`: renders the typed `X × Y = Z` row of three bracketed matrices, sizes cells to fit (`fit()`), paints focus rings (`paint()`). Options worth knowing: `text` (override what a matrix's cells show), `gutB` (reserve a left gutter before B for flying labels), `below` (reserve space under the row), `sep` (vertical bar for augmented matrices).
-- `Board`: the chalkboard. `write(lines)` only replaces lines whose content changed, so highlights can transition smoothly. Each line is `{ html, cls, attr }`. The `W`, `G`, `sum`, `bm`, `colv`, `rowv` helpers build chalk markup. Board brackets accept a `hl` mode (`'r'`, `'c'`, `'rc'`) so matching entries can be highlighted in place (`mulMark`, `sysMark`).
-- `flyGhosts(host, items, fly, opts)`: the "weights fly into place" animation. Copies of source cells travel to a target: `place: 'right' | 'left'` squeezes beside a cell's number, `'gutter'` right-aligns at a given x, anything else centers at a given y (`'below'`, `'above'`). Nothing flies until the viewer first hovers a panel or presses a key (`ghostsOn`, armed in `main.js`).
+- `Fraction`: exact fractions. All arithmetic is exact; never use floats for matrix entries (`toNumber()` is only for drawing the plot).
+- `Matrix`: helpers (multiply, identity, equal, toStrings/fromStrings). `determinant`; `recognizeSpecialMatrix` recognizes elementary/permutation/diagonal matrices; row operations are `{ type, target, source, factor }`.
+- `ProductView`: renders the typed `A × B = C` row (internally always 'A', 'B', 'C'), sizes cells to fit (`fit()`), paints focus (`paint({ view, row, column, term, entry })`). Spec options worth knowing: `cellText` (override what a matrix's cells show), `gutterBeforeB` (reserve a left gutter before B for flying labels), `roomBelow` (reserve space under the row), `dividerAfterColumn` (vertical bar for augmented matrices). Handlers: `onPoint`, `onLeave`, `onClick`, `onInput`, `onChange`, `onResize`.
+- `Board`: the chalkboard. `write(lines)` only replaces lines whose content changed, so highlights can transition smoothly. Each line is `{ html, classes, attribute }`. The `chalkWord`, `chalkGroup`, `chalkSum`, `chalkMatrix`, `chalkColumn`, `chalkRow` helpers build chalk markup. `chalkMatrix` takes a highlight mode (`'row'`, `'col'`, `'entry'`) so matching entries can be highlighted in place (`markBoardEntries`, `markSystemBoard`).
+- `flyGhosts(host, items, animate, options)`: the "weights fly into place" animation. Items are `{ from, to, text, colorClass, placement, gutterX, landingY, fontSize }`. `placement: 'right' | 'left'` squeezes beside a cell's number, `'gutter'` right-aligns at `gutterX`, anything else centers at `landingY` (`'below'`, `'above'`). Nothing flies until the viewer first hovers a workbench or presses a key (`flyingEnabled`, armed in `main.js`).
 
 ## Teaching rules the design follows (keep these)
 
 - **The weights fly; what they mix stays put.** Columns view: column j of B drops under A's columns. Rows view: row i of A flies in front of B's rows. Pointing at one entry of AB: the weights land beside the exact cells they multiply. Column × row: column k of A lands down the side of piece k, row k of B across its top. Equations: x, y, z fly beside the coefficients of the row in focus; row i of E flies in front of the rows of [A | b].
-- Colors encode the summation index k (`--k1`…`--k4` on the page, `.ck1`… on the board), so matching colors are what multiply together.
+- Colors encode the summation index k (`--k1`…`--k4` on the page, `.chalk-k1`… on the board), so matching colors are what multiply together.
 - The board updates instantly (no write-on effect). Only highlights move. Keep highlights soft.
-- Vectors get an arrow (`vec()` helper / `.vec` class) so the vector x⃗ is never confused with the number x.
+- Vectors get an arrow (`vectorName()` helper / `.vec` class) so the vector x⃗ is never confused with the number x.
 - Default examples include negative numbers; the main 3 × 3 system eliminates in whole numbers.
 - Wide screens (≥1060px) put the board beside the controls and pin it in view; narrower screens stack.
 
@@ -47,4 +59,4 @@ Tabs are routed on the URL hash: `#multiply`, `#equations`, `#picture`.
 
 ## Where it is published
 
-The live page is a private claude.ai artifact: https://claude.ai/artifact/9LsUGF6RM4gMJNUbAD9A86 . A Claude Code session cannot update that artifact directly unless it has the claude.ai artifacts tools; otherwise build `dist/index.html` and either publish it from a claude.ai chat or host it anywhere static (for example GitHub Pages).
+The live page is a private claude.ai artifact: https://claude.ai/artifact/9LsUGF6RM4gMJNUbAD9A86 . A Claude Code session cannot update that artifact directly unless it has the claude.ai artifacts tools; otherwise build `dist/index.html` and either publish it from a claude.ai chat or host it anywhere static. A GitHub Pages workflow (`.github/workflows/pages.yml`) builds and deploys on every push to `main` once the repo is on GitHub.

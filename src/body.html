@@ -1,149 +1,165 @@
+<!--
+  body.html — the page's fixed skeleton. build.js pastes it inside <body>.
+
+  Most of what you see is drawn by the JavaScript into the empty containers
+  below (the matrices, the boards, the plot). Ids follow a prefix per area:
+    mul-…      Multiply tab
+    sys-…      Equations tab, top half (the system A x = b)
+    ops-…      Equations tab, bottom half (E acting on [A | b])
+    history-…  Equations tab, the list of applied steps
+    pic-…      Picture tab
+    board-…    the four chalkboards
+  Buttons inside a button group carry data-choice="…", read by the tab code.
+-->
 <div class="page">
-<header class="top">
+<header class="top-bar">
   <h1>Matrix <em>Chalk Talk</em></h1>
   <nav class="tabs" aria-label="Sections">
-    <a class="tabbtn" href="#multiply" data-tab="multiply" title="Three ways to read AB">Multiply</a>
-    <a class="tabbtn" href="#equations" data-tab="equations" title="Systems of equations, and row operations as matrices">Equations</a>
-    <a class="tabbtn" href="#picture" data-tab="picture" title="What mixing columns looks like">Picture</a>
+    <a class="tab-link" href="#multiply" data-tab="multiply" title="Three ways to read AB">Multiply</a>
+    <a class="tab-link" href="#equations" data-tab="equations" title="Systems of equations, and row operations as matrices">Equations</a>
+    <a class="tab-link" href="#picture" data-tab="picture" title="What mixing columns looks like">Picture</a>
   </nav>
 </header>
 
 <main>
-<section class="tab" id="t-multiply">
-  <div class="split">
-  <div class="panel bench">
-    <div class="bar">
-      <div class="seg" id="mul-view" role="group" aria-label="How to read the product">
-        <button type="button" data-v="col">Columns</button>
-        <button type="button" data-v="row">Rows</button>
-        <button type="button" data-v="outer">Column × row</button>
+<!-- ================= Multiply ================= -->
+<section class="tab-panel" id="tab-multiply">
+  <div class="with-board">
+  <div class="panel workbench">
+    <div class="toolbar">
+      <div class="segmented" id="mul-view" role="group" aria-label="How to read the product">
+        <button type="button" data-choice="columns">Columns</button>
+        <button type="button" data-choice="rows">Rows</button>
+        <button type="button" data-choice="pieces">Column × row</button>
       </div>
-      <div class="seg" id="mul-disp" role="group" aria-label="Show numbers or symbols">
-        <button type="button" data-v="num">Numbers</button>
-        <button type="button" data-v="sym">Symbols</button>
+      <div class="segmented" id="mul-display" role="group" aria-label="Show numbers or symbols">
+        <button type="button" data-choice="numbers">Numbers</button>
+        <button type="button" data-choice="symbols">Symbols</button>
       </div>
       <label class="field" for="mul-preset"><span class="sr-only">Example</span>
         <select id="mul-preset"></select>
       </label>
     </div>
-    <div class="bar sub">
-      <div class="shape" id="mul-shape"></div>
-      <div class="btns">
-        <button type="button" class="btn tog" id="mul-edit" aria-pressed="false">Edit numbers</button>
-        <button type="button" class="btn" id="mul-rand">New numbers</button>
+    <div class="toolbar left-aligned">
+      <div class="shape-picker" id="mul-shape"></div>
+      <div class="button-row">
+        <button type="button" class="btn toggle" id="mul-edit" aria-pressed="false">Edit numbers</button>
+        <button type="button" class="btn" id="mul-random">New numbers</button>
         <button type="button" class="btn" id="mul-swap">Swap A and B</button>
-        <button type="button" class="btn tog" id="mul-prac" aria-pressed="false">Practice</button>
+        <button type="button" class="btn toggle" id="mul-practice" aria-pressed="false">Practice</button>
       </div>
     </div>
-    <div class="eqscroll"><div class="eq" id="mul-eq"></div></div>
+    <div class="product-scroll"><div class="product-row" id="mul-product"></div></div>
     <div class="pieces" id="mul-pieces" hidden></div>
-    <div class="prac" id="mul-pracbar" hidden>
+    <div class="practice-bar" id="mul-practice-bar" hidden>
       <span class="score" id="mul-score"></span>
       <div class="meter" aria-hidden="true"><i id="mul-meter"></i></div>
-      <span id="mul-pracmsg"></span>
+      <span id="mul-practice-message"></span>
       <button type="button" class="btn" id="mul-reveal">Show answers</button>
     </div>
-    <div class="foot">
+    <div class="footer-row">
       <div class="stepper">
-        <button type="button" id="mul-prev" aria-label="Previous">‹</button>
+        <button type="button" id="mul-previous" aria-label="Previous">‹</button>
         <span id="mul-where" aria-live="polite"></span>
         <button type="button" id="mul-next" aria-label="Next">›</button>
       </div>
-      <p class="cap" id="mul-cap"></p>
+      <p class="caption" id="mul-caption"></p>
     </div>
     <p class="notice" id="mul-note" hidden></p>
-    <p class="foot-note">Point at a row, column or entry to move the highlight. Click an entry of AB to pin it. Arrow keys step through.</p>
+    <p class="foot-note">Point at a row, column or entry to move the highlight. Click an entry of AB to pin it and replay its dot product. Arrow keys step through.</p>
   </div>
-  <div class="board" id="bd-mul"></div>
+  <div class="board" id="board-multiply"></div>
   </div>
 </section>
 
-<section class="tab" id="t-equations" hidden>
-  <div class="two sys">
-    <div class="panel bench">
+<!-- ================= Equations ================= -->
+<section class="tab-panel" id="tab-equations" hidden>
+  <div class="two-columns system">
+    <div class="panel workbench">
       <div>
-        <h2 class="h2">A system of equations is one matrix equation</h2>
-        <p class="sub2">Point at a row: the unknowns line up beside its coefficients and it becomes an equation.</p>
+        <h2 class="section-title">A system of equations is one matrix equation</h2>
+        <p class="section-subtitle">Point at a row: the unknowns line up beside its coefficients and it becomes an equation.</p>
       </div>
-      <div class="bar sub">
-        <label class="field" for="el-preset">System
-          <select id="el-preset"></select>
+      <div class="toolbar left-aligned">
+        <label class="field" for="sys-preset">System
+          <select id="sys-preset"></select>
         </label>
-        <button type="button" class="btn tog" id="el-edit" aria-pressed="false">Edit the numbers</button>
+        <button type="button" class="btn toggle" id="sys-edit" aria-pressed="false">Edit the numbers</button>
       </div>
-      <div class="eqscroll"><div class="eq" id="sys-eq"></div></div>
-      <p class="formed" id="sys-formed" aria-live="polite"></p>
-      <p class="cap" id="sys-cap"></p>
+      <div class="product-scroll"><div class="product-row" id="sys-product"></div></div>
+      <p class="formed-equation" id="sys-equation" aria-live="polite"></p>
+      <p class="caption" id="sys-caption"></p>
     </div>
-    <div class="board" id="bd-sys"></div>
+    <div class="board" id="board-system"></div>
   </div>
 
-  <div class="split">
-  <div class="panel bench">
+  <div class="with-board">
+  <div class="panel workbench">
     <div>
-      <h2 class="h2">A row operation is a matrix</h2>
-      <p class="sub2">Type into E. Each row of E says how much of each old row goes into the new row.</p>
+      <h2 class="section-title">A row operation is a matrix</h2>
+      <p class="section-subtitle">Type into E. Each row of E says how much of each old row goes into the new row.</p>
     </div>
-    <div class="eqscroll"><div class="eq" id="el-eq"></div></div>
-    <div class="optable" id="el-table"></div>
-    <p class="err" id="el-err" role="alert"></p>
-    <p class="hint" id="el-hint"></p>
-    <div class="btns">
-      <button type="button" class="btn primary" id="el-apply">Apply E</button>
-      <button type="button" class="btn" id="el-ident">Reset E</button>
-      <button type="button" class="btn" id="el-suggest">Suggest an E</button>
-      <button type="button" class="btn" id="el-play">Play to the end</button>
+    <div class="product-scroll"><div class="product-row" id="ops-product"></div></div>
+    <div class="operation-table" id="ops-table"></div>
+    <p class="error-text" id="ops-error" role="alert"></p>
+    <p class="hint" id="ops-hint"></p>
+    <div class="button-row">
+      <button type="button" class="btn primary" id="ops-apply">Apply E</button>
+      <button type="button" class="btn" id="ops-reset-e">Reset E</button>
+      <button type="button" class="btn" id="ops-suggest">Suggest an E</button>
+      <button type="button" class="btn" id="ops-play">Play to the end</button>
     </div>
-    <div class="status" id="el-status" role="status"></div>
+    <div class="status" id="ops-status" role="status"></div>
   </div>
-  <div class="board" id="bd-el"></div>
+  <div class="board" id="board-operations"></div>
   </div>
-  <div class="panel hist" id="el-hist">
-    <div class="bar">
+  <div class="panel history" id="history">
+    <div class="toolbar">
       <div>
-        <h2 class="h2">The steps so far, and what they multiply out to</h2>
-        <p class="sub2" id="el-pos"></p>
+        <h2 class="section-title">The steps so far, and what they multiply out to</h2>
+        <p class="section-subtitle" id="history-position"></p>
       </div>
-      <div class="btns">
-        <button type="button" class="btn" id="el-back" aria-label="Earlier step">‹ Earlier</button>
-        <button type="button" class="btn" id="el-fwd" aria-label="Later step">Later ›</button>
-        <button type="button" class="btn" id="el-branch" hidden>Redo from this step</button>
-        <button type="button" class="btn" id="el-undo">Undo last step</button>
-        <button type="button" class="btn" id="el-reset">Start over</button>
+      <div class="button-row">
+        <button type="button" class="btn" id="history-back" aria-label="Earlier step">‹ Earlier</button>
+        <button type="button" class="btn" id="history-forward" aria-label="Later step">Later ›</button>
+        <button type="button" class="btn" id="history-redo" hidden>Redo from this step</button>
+        <button type="button" class="btn" id="history-undo">Undo last step</button>
+        <button type="button" class="btn" id="history-start-over">Start over</button>
       </div>
     </div>
-    <div class="hchips" id="el-chips"></div>
-    <div class="hprod" id="el-prod"></div>
+    <div class="history-chips" id="history-chips"></div>
+    <div class="history-product" id="history-product"></div>
   </div>
 </section>
 
-<section class="tab" id="t-picture" hidden>
-  <div class="panel bench">
-    <div class="bar">
+<!-- ================= Picture ================= -->
+<section class="tab-panel" id="tab-picture" hidden>
+  <div class="panel workbench">
+    <div class="toolbar">
       <div>
-        <h2 class="h2">A<span class="vec">x</span> is a walk along A's columns</h2>
-        <p class="sub2">Drag the tips of the two column arrows, or slide the weights. The dots are every whole-number mix you could reach.</p>
+        <h2 class="section-title">A<span class="vec">x</span> is a walk along A's columns</h2>
+        <p class="section-subtitle">Drag the tips of the two column arrows, or slide the weights. The dots are every whole-number mix you could reach.</p>
       </div>
-      <div class="seg" id="pic-preset" role="group" aria-label="Example matrices">
-        <button type="button" data-v="mix">Mix</button>
-        <button type="button" data-v="stretch">Stretch</button>
-        <button type="button" data-v="shear">Shear</button>
-        <button type="button" data-v="turn">Quarter turn</button>
-        <button type="button" data-v="flat">Collapse</button>
+      <div class="segmented" id="pic-preset" role="group" aria-label="Example matrices">
+        <button type="button" data-choice="mix">Mix</button>
+        <button type="button" data-choice="stretch">Stretch</button>
+        <button type="button" data-choice="shear">Shear</button>
+        <button type="button" data-choice="turn">Quarter turn</button>
+        <button type="button" data-choice="flat">Collapse</button>
       </div>
     </div>
-    <div class="plotwrap">
-      <svg id="pic-svg" viewBox="0 0 460 460" role="img" aria-label="Plot of the two columns of A and the combination A times x"></svg>
-      <div class="side">
-        <div class="eqscroll"><div class="eq" id="pic-eq"></div></div>
-        <div class="slider"><label for="pic-x1">Weight x₁</label><input type="range" id="pic-x1" min="-6" max="6" step="1"><output id="pic-x1o"></output></div>
-        <div class="slider"><label for="pic-x2">Weight x₂</label><input type="range" id="pic-x2" min="-6" max="6" step="1"><output id="pic-x2o"></output></div>
-        <div><span class="chip" id="pic-chip"></span></div>
-        <p class="cap" id="pic-cap"></p>
+    <div class="plot-layout">
+      <svg id="pic-plot" viewBox="0 0 460 460" role="img" aria-label="Plot of the two columns of A and the combination A times x"></svg>
+      <div class="plot-side">
+        <div class="product-scroll"><div class="product-row" id="pic-product"></div></div>
+        <div class="slider"><label for="pic-x1">Weight x₁</label><input type="range" id="pic-x1" min="-6" max="6" step="1"><output id="pic-x1-value"></output></div>
+        <div class="slider"><label for="pic-x2">Weight x₂</label><input type="range" id="pic-x2" min="-6" max="6" step="1"><output id="pic-x2-value"></output></div>
+        <div><span class="chip" id="pic-invertible"></span></div>
+        <p class="caption" id="pic-caption"></p>
       </div>
     </div>
   </div>
-  <div class="board" id="bd-pic"></div>
+  <div class="board" id="board-picture"></div>
 </section>
 </main>
 </div>

@@ -1,68 +1,206 @@
-/* ---------- tabs and boot ---------- */
+/*
+ * main.js — start-up, tab switching, and saving state. Runs last.
+ *
+ * By the time this file runs, core.js and the three tab files have defined
+ * their functions and state objects. This file:
+ *   1. shows the right tab for the URL (#multiply, #equations, #picture)
+ *   2. sets up the keyboard shortcuts and the "start flying on first touch" rule
+ *   3. saves and restores state for the claude.ai artifact viewer's hot reload
+ *   4. starts everything (the boot function at the bottom)
+ */
+
 const TABS = ['multiply', 'equations', 'picture'];
-let curTab = '';
-function showTab(t) {
-  if (!TABS.includes(t)) t = 'multiply';
-  if (t === curTab) return;
-  curTab = t;
-  TABS.forEach(n => { $('#t-' + n).hidden = n !== t; });
-  $$('.tabbtn').forEach(a => { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (t !== 'equations') elStopPlay();
-  ({ multiply: mulPV, equations: elPV, picture: picPV })[t].fit();
-  if (t === 'equations') { sysPV.fit(); elPaint(null, true); }
-}
-function snapshot() {
-  return {
-    mul: { A: Mx.str(mul.A), B: Mx.str(mul.B), view: mul.view, disp: mul.disp, fr: mul.fr, fc: mul.fc, fk: mul.fk, note: mul.note, preset: mul.preset },
-    el: { A0: Mx.str(el.A0), b0: el.b0.map(f => f.str()), preset: el.preset, steps: el.steps.map(Mx.str), at: el.at, E: Mx.str(el.E), hov: el.hov },
-    pic: { a1: pic.a1.map(f => f.str()), a2: pic.a2.map(f => f.str()), x: pic.x.map(f => f.str()), preset: pic.preset },
-  };
-}
-function restore(d) {
-  try {
-    if (d.mul && d.mul.A && d.mul.B && d.mul.A[0].length === d.mul.B.length) {
-      mul.A = Mx.parse(d.mul.A); mul.B = Mx.parse(d.mul.B);
-      ['view', 'disp', 'fr', 'fc', 'fk', 'note', 'preset'].forEach(k => { if (d.mul[k] !== undefined) mul[k] = d.mul[k]; });
-      if (mul.view === 'entry') mul.view = 'col';
-    }
-    if (d.el && d.el.A0 && d.el.b0 && d.el.b0.length === d.el.A0.length) {
-      const n = d.el.A0.length, okM = M => Array.isArray(M) && M.length === n && M.every(r => Array.isArray(r) && r.length === n);
-      el.A0 = Mx.parse(d.el.A0); el.b0 = d.el.b0.map(s => F.parse(s) || new F(0)); el.preset = d.el.preset || '';
-      el.steps = (d.el.steps || []).filter(okM).map(Mx.parse); el.E = okM(d.el.E) ? Mx.parse(d.el.E) : Mx.I(n); el.hov = Math.min(d.el.hov || 0, n - 1); el.at = typeof d.el.at === 'number' ? Math.max(0, Math.min(d.el.at, el.steps.length)) : el.steps.length;
-    }
-    if (d.pic && d.pic.a1) { pic.a1 = d.pic.a1.map(s => F.parse(s) || new F(1)); pic.a2 = d.pic.a2.map(s => F.parse(s) || new F(1)); pic.x = d.pic.x.map(s => F.parse(s) || new F(1)); pic.preset = d.pic.preset || ''; }
-  } catch (_) { /* fall back to the defaults */ }
-}
-function start(data) {
-  mulLoad(MUL_PRESETS[0]); elLoad(EL_PRESETS[0]);
-  if (data && typeof data === 'object') restore(data);
-  mulInit(); elInit(); picInit();
-  mulBuild('instant'); elBuild('instant');
-  showTab(location.hash.slice(1));
-  window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
-  $$('.tabbtn').forEach(a => a.addEventListener('click', () => showTab(a.dataset.tab)));
-  document.addEventListener('keydown', e => {
-    if (curTab !== 'multiply' || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !e.target.readOnly) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); mulStep(1); }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); mulStep(-1); }
+let currentTab = '';
+
+/*
+ * Show one tab and hide the others. The tab comes from the URL hash, so the
+ * browser's back button and shared links work.
+ */
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'multiply';
+  if (name === currentTab) return;
+  currentTab = name;
+  TABS.forEach((tab) => {
+    $('#tab-' + tab).hidden = tab !== name;
   });
-  /* the first time the viewer points at a panel or uses the keys, the weights fly in for whatever is in focus */
-  const armGhosts = e => {
-    if (ghostsOn) return;
-    if (e.type !== 'keydown' && !(e.target.closest && e.target.closest('.bench'))) return;
-    ghostsOn = true;
-    ['pointerover', 'focusin', 'keydown'].forEach(t => document.removeEventListener(t, armGhosts, true));
-    if (curTab === 'multiply') { mul.flyKey = null; mulPaint(); }
-    if (curTab === 'equations') elPaint(null, true);
-  };
-  ['pointerover', 'focusin', 'keydown'].forEach(t => document.addEventListener(t, armGhosts, true));
-  /* web fonts change text widths after load: settle any landed numbers where they belong */
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { mul.flyKey = null; mulPaint('instant'); sysGhosts(false); elGhosts(false); });
-  const hot = window.claude && window.claude.hot;
-  if (hot && hot.snapshot) hot.snapshot(snapshot);
+  $$('.tab-link').forEach((link) => {
+    if (link.dataset.tab === name) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  if (name !== 'equations') stopPlaying();
+  // A hidden tab has zero width, so its cells could not be sized. Size them now that it is visible.
+  ({ multiply: multiplyView, equations: operationView, picture: pictureView })[name].fit();
+  if (name === 'equations') {
+    systemView.fit();
+    paintEquationsFocus(null, true);
+  }
 }
+
+/* State to keep when the artifact viewer reloads the page. Fractions are saved as text ("−3/2"). */
+function snapshot() {
+  const fractionsToText = (list) => list.map((value) => value.toInputText());
+  return {
+    multiply: {
+      A: Matrix.toStrings(multiplyTab.A),
+      B: Matrix.toStrings(multiplyTab.B),
+      view: multiplyTab.view,
+      display: multiplyTab.display,
+      focusRow: multiplyTab.focusRow,
+      focusColumn: multiplyTab.focusColumn,
+      focusTerm: multiplyTab.focusTerm,
+      note: multiplyTab.note,
+      preset: multiplyTab.preset,
+    },
+    equations: {
+      originalA: Matrix.toStrings(equationsTab.originalA),
+      originalB: fractionsToText(equationsTab.originalB),
+      preset: equationsTab.preset,
+      steps: equationsTab.steps.map(Matrix.toStrings),
+      viewingStep: equationsTab.viewingStep,
+      draftE: Matrix.toStrings(equationsTab.draftE),
+      focusRow: equationsTab.focusRow,
+    },
+    picture: {
+      column1: fractionsToText(pictureTab.column1),
+      column2: fractionsToText(pictureTab.column2),
+      weights: fractionsToText(pictureTab.weights),
+      preset: pictureTab.preset,
+    },
+  };
+}
+
+/*
+ * Put saved state back. Saved data can be old or damaged, so every part is
+ * checked before it is used, and the whole thing sits in try/catch: if
+ * anything goes wrong, the defaults loaded before this call simply stay.
+ */
+function restore(saved) {
+  try {
+    const multiply = saved.multiply;
+    if (multiply && multiply.A && multiply.B && multiply.A[0].length === multiply.B.length) {
+      multiplyTab.A = Matrix.fromStrings(multiply.A);
+      multiplyTab.B = Matrix.fromStrings(multiply.B);
+      ['view', 'display', 'focusRow', 'focusColumn', 'focusTerm', 'note', 'preset'].forEach((key) => {
+        if (multiply[key] !== undefined) multiplyTab[key] = multiply[key];
+      });
+      if (!['columns', 'rows', 'pieces'].includes(multiplyTab.view)) multiplyTab.view = 'columns';
+      if (!['numbers', 'symbols'].includes(multiplyTab.display)) multiplyTab.display = 'numbers';
+    }
+
+    const equations = saved.equations;
+    if (
+      equations &&
+      equations.originalA &&
+      equations.originalB &&
+      equations.originalB.length === equations.originalA.length
+    ) {
+      const size = equations.originalA.length;
+      const isSquareOfSize = (M) =>
+        Array.isArray(M) && M.length === size && M.every((row) => Array.isArray(row) && row.length === size);
+      equationsTab.originalA = Matrix.fromStrings(equations.originalA);
+      equationsTab.originalB = equations.originalB.map((text) => Fraction.parse(text) || new Fraction(0));
+      equationsTab.preset = equations.preset || '';
+      equationsTab.steps = (equations.steps || []).filter(isSquareOfSize).map(Matrix.fromStrings);
+      equationsTab.draftE = isSquareOfSize(equations.draftE)
+        ? Matrix.fromStrings(equations.draftE)
+        : Matrix.identity(size);
+      equationsTab.focusRow = Math.min(equations.focusRow || 0, size - 1);
+      equationsTab.viewingStep =
+        typeof equations.viewingStep === 'number'
+          ? Math.max(0, Math.min(equations.viewingStep, equationsTab.steps.length))
+          : equationsTab.steps.length;
+    }
+
+    const picture = saved.picture;
+    if (picture && picture.column1) {
+      const textToFractions = (list) => list.map((text) => Fraction.parse(text) || new Fraction(1));
+      pictureTab.column1 = textToFractions(picture.column1);
+      pictureTab.column2 = textToFractions(picture.column2);
+      pictureTab.weights = textToFractions(picture.weights);
+      pictureTab.preset = picture.preset || '';
+    }
+  } catch (_) {
+    // Fall back to the defaults.
+  }
+}
+
+/* Start the app. `savedState` is whatever the artifact viewer kept from before a reload (or nothing). */
+function start(savedState) {
+  loadMultiplyPreset(MULTIPLY_PRESETS[0]);
+  loadEquationsPreset(EQUATIONS_PRESETS[0]);
+  if (savedState && typeof savedState === 'object') restore(savedState);
+  initMultiplyTab();
+  initEquationsTab();
+  initPictureTab();
+  buildMultiplyTab(false);
+  buildEquationsTab();
+
+  showTab(location.hash.slice(1)); // "#equations" → "equations"
+  window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  $$('.tab-link').forEach((link) => link.addEventListener('click', () => showTab(link.dataset.tab)));
+
+  // Arrow keys step through rows, columns or pieces on the Multiply tab (unless the student is typing).
+  document.addEventListener('keydown', (event) => {
+    if (currentTab !== 'multiply' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const isTyping = /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) && !event.target.readOnly;
+    if (isTyping) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      stepFocus(1);
+    }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      stepFocus(-1);
+    }
+  });
+
+  /*
+   * Nothing flies when the page first loads (a screen full of moving numbers
+   * would be noise). The first time the viewer points at a workbench panel or
+   * presses a key, flying is switched on and the current focus flies in.
+   * TRICK: the listener unhooks itself after its first real use, so it costs
+   * nothing afterwards. The `true` argument listens in the "capture" phase,
+   * so it sees the event before any other handler can stop it.
+   */
+  const FIRST_TOUCH_EVENTS = ['pointerover', 'focusin', 'keydown'];
+  const armFlying = (event) => {
+    if (flyingEnabled) return;
+    const isOnWorkbench = event.target.closest && event.target.closest('.workbench');
+    if (event.type !== 'keydown' && !isOnWorkbench) return;
+    flyingEnabled = true;
+    FIRST_TOUCH_EVENTS.forEach((type) => document.removeEventListener(type, armFlying, true));
+    if (currentTab === 'multiply') {
+      multiplyTab.lastFlightKey = null;
+      paintMultiplyTab();
+    }
+    if (currentTab === 'equations') paintEquationsFocus(null, true);
+  };
+  FIRST_TOUCH_EVENTS.forEach((type) => document.addEventListener(type, armFlying, true));
+
+  // Web fonts change text widths when they finish loading: settle any landed numbers where they belong.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      multiplyTab.lastFlightKey = null;
+      paintMultiplyTab(false);
+      flyUnknowns(false);
+      flyRowOfE(false);
+    });
+  }
+
+  const hotReload = window.claude && window.claude.hot;
+  if (hotReload && hotReload.snapshot) hotReload.snapshot(snapshot);
+}
+
+/*
+ * Boot. Inside the claude.ai artifact viewer, `window.claude.hot` exists and
+ * hands back saved state; anywhere else (GitHub Pages, a local file) we just
+ * start fresh.
+ * TRICK: `(function () { ... })()` is an "immediately invoked function
+ * expression": it runs once, right here, and its variables do not leak
+ * into the shared global scope.
+ */
 (function boot() {
-  const hot = window.claude && window.claude.hot;
-  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+  const hotReload = window.claude && window.claude.hot;
+  if (hotReload && hotReload.ready) hotReload.ready(start);
+  else start((hotReload && hotReload.data) || {});
 })();

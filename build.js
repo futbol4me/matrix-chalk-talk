@@ -1,8 +1,40 @@
-const fs = require('fs'), path = require('path');
-const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
-const FONT = process.env.CHALK || 'patrick-hand';
-const font = fs.readFileSync(path.join(__dirname, `node_modules/@fontsource/${FONT}/files/${FONT}-latin-400-normal.woff2`)).toString('base64');
-const js = ['core.js', 'multiply.js', 'eliminate.js', 'picture.js', 'main.js'].map(src).join('\n');
+/*
+ * build.js — turns the files in src/ into ONE self-contained page: dist/index.html.
+ *
+ * Run it with `npm run build`. There is no bundler or framework: this script
+ * just reads the source files and pastes them into an HTML template.
+ *
+ * Why one file? The page is shared as a single file (a claude.ai artifact, or
+ * GitHub Pages), and a teacher can also email it or open it offline. So the
+ * CSS, the JavaScript and even the handwriting font are all put inline.
+ */
+const fs = require('fs');
+const path = require('path');
+
+/* Read one file from src/ as text. */
+const readSource = (fileName) => fs.readFileSync(path.join(__dirname, 'src', fileName), 'utf8');
+
+/*
+ * The chalkboard's handwriting font, embedded as base64 text so the page needs
+ * no font file. `CHALK=some-font npm run build` tries a different @fontsource font.
+ * TRICK: base64 turns any binary file into plain letters and digits, so it can
+ * live inside a CSS `url(data:...)`. The cost is about a third more bytes.
+ */
+const CHALK_FONT = process.env.CHALK || 'patrick-hand';
+const fontFile = path.join(
+  __dirname,
+  `node_modules/@fontsource/${CHALK_FONT}/files/${CHALK_FONT}-latin-400-normal.woff2`,
+);
+const fontBase64 = fs.readFileSync(fontFile).toString('base64');
+
+/*
+ * The scripts, in order. They are joined into one <script>, so they share one
+ * global scope: each file can use what the files before it defined.
+ * Order matters: core.js first (shared tools), main.js last (starts the app).
+ */
+const SCRIPT_FILES = ['core.js', 'multiply.js', 'equations.js', 'picture.js', 'main.js'];
+const javascript = SCRIPT_FILES.map(readSource).join('\n');
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,18 +45,19 @@ const html = `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
 <style>
-@font-face{font-family:"Patrick Hand";font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,${font}) format("woff2")}
-${src('style.css')}
+@font-face{font-family:"Patrick Hand";font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,${fontBase64}) format("woff2")}
+${readSource('style.css')}
 </style>
 </head>
 <body>
-${src('body.html')}
+${readSource('body.html')}
 <script>
-${js}
+${javascript}
 </script>
 </body>
 </html>
 `;
+
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/index.html'), html);
 console.log('built', (html.length / 1024).toFixed(0) + ' KB');
