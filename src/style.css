@@ -1402,19 +1402,51 @@ sup {
   }
 }
 
-/* ================= Desmos graphs (desmos.js), used by the Scaling tab ================= */
+/* ================= Desmos buttons, message and frame (desmos.js), used by the Scaling tab ================= */
 .desmos-graphs {
+  --desmos-frame-size: 420px; /* how wide (and tall) the graph is: change this one number to resize it */
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
-/* The frame scales with the page but stays square, like the 500 × 500 embed Desmos suggests. */
-.desmos-frame {
+.desmos-buttons {
+  align-self: flex-start; /* as wide as its buttons, like the other button groups */
+}
+/* The graph and its message sit side by side when there is room, and stack on narrow screens. */
+.desmos-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.desmos-frame,
+.desmos-missing {
   width: 100%;
-  max-width: 640px;
-  aspect-ratio: 1;
+  max-width: var(--desmos-frame-size);
+  aspect-ratio: 1; /* square, like the embed Desmos suggests */
+  border-radius: 10px;
+}
+.desmos-frame {
   display: block;
   border: 1px solid var(--line);
-  border-radius: 10px;
   background: var(--panel);
+}
+.desmos-missing {
+  margin: 0;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 1.5px dashed var(--line);
+  color: var(--ink2);
+}
+/* The teaching message: large, readable text with an accent bar, like the Notice box on the Multiply tab. */
+.desmos-message {
+  flex: 1 1 260px;
+  font-size: 18px;
+  line-height: 1.5;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--soft);
+  border-radius: 0 8px 8px 0;
 }

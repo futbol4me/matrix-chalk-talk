@@ -57,7 +57,7 @@ A later file can call anything an earlier file defined, so the order matters:
 
 1. **core.js** is the toolbox every tab uses. It defines exact fractions, matrix math, the chalkboard, the flying-number animation, and the typed `A × B = C` row.
 2. **multiply.js**, **equations.js** and **picture.js** are one file per tab. Each one uses the toolbox.
-3. **desmos.js** puts graphs built on desmos.com into the page. To add one, copy the address from Desmos's Share → Embed into its `DESMOS_GRAPHS` list.
+3. **desmos-graphs.js** lists the Scaling tab's buttons: each has a name, a teaching message and a Desmos link. **desmos.js** turns that list into buttons and a graph frame. To add a button, follow the steps at the top of desmos-graphs.js.
 4. **main.js** runs last. It switches tabs, handles the keyboard, and starts everything.
 
 ### Every tab follows the same pattern
@@ -121,7 +121,7 @@ Read in this order. Each file only depends on the ones before it.
 5. **src/multiply.js**. This is the clearest example of the state, build and paint pattern. Follow one pointer move: `onPoint` in `initMultiplyTab`, then `paintMultiplyTab`, then `flyMultiplyWeights` and `multiplyBoardLines`.
 6. **src/equations.js**. Start with the comment on `equationsTab` and with `systemAfterSteps`. They explain how history works. Then read `suggestNextStep`, which is Gauss–Jordan elimination one step at a time.
 7. **src/picture.js**. This is the shortest tab. Read `drawPlot` for SVG drawing and the pointer handlers for dragging.
-8. **src/desmos.js**. This is short. It shows how the Scaling tab embeds a Desmos graph, and why the graph only loads when the tab opens.
+8. **src/desmos-graphs.js**, then **src/desmos.js**. The first is just a list you edit. The second is short: it builds the buttons, swaps the message and graph on a click, and only loads Desmos when the tab opens.
 9. **src/style.css**. Read the header first for the color tokens, then skim by section.
 10. **test/run.js**, then any test, to see how the page is driven by a script and checked with screenshots.
 

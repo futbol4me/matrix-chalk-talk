@@ -1,10 +1,26 @@
 /*
- * The Scaling tab (a Desmos graph): nothing is fetched from desmos.com until the tab is opened,
- * then each graph's frame gets its embed address. Desmos itself is replaced
- * by a tiny stand-in page, so this test needs no internet.
- * Look at test/D-desmos.png.
+ * The Scaling tab's Desmos buttons: nothing is fetched from desmos.com until
+ * the tab is opened; each button shows its own message and graph; a link
+ * pasted from Desmos becomes an embed address; a button with no link shows a
+ * note instead of a frame. Desmos itself is replaced by a tiny stand-in page,
+ * so this test needs no internet. Look at test/D-desmos*.png.
  */
 const run = require('./run.js');
+
+/* A snapshot of what the Scaling tab shows right now. */
+const scalingTabState = (page) =>
+  page.evaluate(() => {
+    const box = document.querySelector('[data-desmos-tab=scaling]');
+    const frame = box.querySelector('.desmos-frame');
+    const pressed = box.querySelector('.desmos-buttons [aria-pressed=true]');
+    return {
+      pressedButton: pressed && pressed.textContent,
+      message: box.querySelector('.desmos-message').textContent,
+      frameShown: !frame.hidden,
+      frameAddress: frame.getAttribute('src'),
+      missingNoteShown: !box.querySelector('.desmos-missing').hidden,
+    };
+  });
 
 (async () => {
   const errors = await run(async (page) => {
@@ -21,24 +37,28 @@ const run = require('./run.js');
 
     await page.click('a[data-tab=scaling]');
     await page.waitForTimeout(800);
-    const frame = await page.evaluate(() => {
-      const iframe = document.querySelector('[data-desmos-tab=scaling] iframe');
-      return {
-        src: iframe.src,
-        title: iframe.title,
-        width: Math.round(iframe.getBoundingClientRect().width),
-      };
-    });
-    console.log('frame src:', frame.src);
-    console.log('frame title:', frame.title);
+    console.log('first button:', JSON.stringify(await scalingTabState(page)));
     console.log('desmos requests after opening the tab:', desmosRequests.length, '(should be 1)');
     await page.screenshot({ path: 'test/D-desmos.png', fullPage: true });
 
-    // Switching away and back must not load the graph a second time.
-    await page.click('a[data-tab=multiply]');
-    await page.click('a[data-tab=scaling]');
+    // The second button has no link yet: its message shows, and a note replaces the frame.
+    await page.click('[data-desmos-tab=scaling] .desmos-buttons [data-graph="1"]');
     await page.waitForTimeout(300);
-    console.log('desmos requests after coming back:', desmosRequests.length, '(should still be 1)');
+    console.log('second button:', JSON.stringify(await scalingTabState(page)));
+    await page.screenshot({ path: 'test/D-desmos-second.png', fullPage: true });
+
+    // A link pasted exactly as copied from Desmos is turned into an embed address.
+    console.log(
+      'pasted link becomes:',
+      await page.evaluate(() => embedAddress('  https://www.desmos.com/calculator/abc123  ')),
+      '(should end in ?embed)',
+    );
+
+    // Back to the first button: its graph comes back.
+    await page.click('[data-desmos-tab=scaling] .desmos-buttons [data-graph="0"]');
+    await page.waitForTimeout(300);
+    const back = await scalingTabState(page);
+    console.log('back to first: pressed', back.pressedButton, '| frame shown', back.frameShown);
   });
   const phoneErrors = await run(
     async (page) => {
@@ -47,7 +67,7 @@ const run = require('./run.js');
       );
       await page.waitForTimeout(500);
       const width = await page.evaluate(
-        () => document.querySelector('[data-desmos-tab=scaling] iframe').getBoundingClientRect().width,
+        () => document.querySelector('[data-desmos-tab=scaling] .desmos-frame').getBoundingClientRect().width,
       );
       console.log('phone: frame fits the screen:', width > 0 && width <= 390);
       await page.screenshot({ path: 'test/D-desmos-phone.png', fullPage: true });

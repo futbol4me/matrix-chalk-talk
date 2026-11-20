@@ -1,56 +1,111 @@
 /*
- * desmos.js — graphs built in Desmos, embedded in the page's tabs.
+ * desmos.js — shows the Desmos buttons, teaching messages and graph frame.
  *
- * Each graph is made and saved on desmos.com, then shown in an <iframe> (a
- * window onto another web page). An embedded graph is self-contained: it
- * cannot talk to the rest of this page, so it does not follow the typed
- * matrices or the chalkboard. Everything it shows is set up inside Desmos.
+ * You normally do not need to change this file. To add, rename or reorder
+ * buttons, edit desmos-graphs.js instead.
  *
- * Today the Scaling tab is all Desmos. Any tab can hold Desmos graphs: give
- * it an empty container marked data-desmos-tab="<tab name>" in body.html,
- * and list the graphs below.
+ * How it works: each tab that wants Desmos graphs has an empty box in
+ * body.html marked data-desmos-tab="<tab name>". For each such box, this file
+ * builds a row of buttons (one per block in DESMOS_GRAPHS for that tab), a
+ * message area, and one <iframe>: a window that shows a page from another
+ * website, here a Desmos graph. Clicking a button swaps the message and
+ * points the window at a different graph.
  *
- * To add a graph: in Desmos, open the graph, choose Share → Embed, copy the
- * address inside src="…", and add an entry to DESMOS_GRAPHS.
+ * An embedded graph cannot talk to the rest of this page, so it does not
+ * follow the typed matrices or the chalkboard.
  *
- * Uses from core.js: $ and $$.
- * Used by main.js (start-up, and loading a tab's graphs when it is opened).
+ * Uses from core.js: $ and $$. Uses from desmos-graphs.js: DESMOS_GRAPHS.
+ * Used by main.js: initDesmosGraphs() at start-up, loadDesmosGraphs(tab) when a tab is shown.
  */
 
-/*
- * Every embedded graph, in the order it appears in its tab.
- *   tab    which tab it goes in (the name after # in the address)
- *   title  what it shows, read out by screen readers
- *   url    the embed address ("...?embed")
- */
-const DESMOS_GRAPHS = [
-  {
-    tab: 'scaling',
-    title: 'Scaling in a matrix multiply',
-    url: 'https://www.desmos.com/calculator/ohyiqrfrhj?embed',
-  },
-];
+/* Which button is pressed on each tab, e.g. { scaling: 0 }. */
+const pressedDesmosButton = {};
+/* Tabs whose graph has been loaded at least once (see loadDesmosGraphs). */
+const desmosTabsLoaded = new Set();
 
-/* Draw an empty frame for each graph in its tab's container. The graphs themselves load in loadDesmosGraphs. */
-function initDesmosGraphs() {
-  $$('[data-desmos-tab]').forEach((container) => {
-    container.innerHTML = DESMOS_GRAPHS.filter((graph) => graph.tab === container.dataset.desmosTab)
-      .map(
-        (graph) =>
-          `<iframe class="desmos-frame" data-url="${graph.url}" title="Desmos graph: ${graph.title}" allowfullscreen></iframe>`,
-      )
-      .join('');
-  });
+/* The blocks from DESMOS_GRAPHS that belong on one tab, in order. */
+function graphsForTab(tabName) {
+  return DESMOS_GRAPHS.filter((graph) => graph.tab === tabName);
 }
 
 /*
- * Point the frames in one tab at their graphs. main.js calls this whenever a tab is shown.
- * TRICK: the frames are created without a src and only get one here. Until
- * someone opens a tab with a graph, the page never contacts desmos.com, so
- * the other tabs load faster and keep working offline.
+ * Turn a Desmos link, however it was copied, into the address for embedding.
+ *   https://www.desmos.com/calculator/abc123        → https://www.desmos.com/calculator/abc123?embed
+ *   https://www.desmos.com/calculator/abc123?embed  → the same
+ * Without "?embed", Desmos would show its full calculator with all its menus.
+ */
+function embedAddress(url) {
+  const withoutExtras = url.trim().split(/[?#]/)[0]; // drop anything after ? or #
+  return withoutExtras + '?embed';
+}
+
+/* Build the buttons, message area and frame for every Desmos box on the page. Runs once at start-up. */
+function initDesmosGraphs() {
+  $$('[data-desmos-tab]').forEach((box) => {
+    const tabName = box.dataset.desmosTab;
+    const buttons = graphsForTab(tabName)
+      .map((graph, index) => `<button type="button" data-graph="${index}">${graph.button}</button>`)
+      .join('');
+    box.innerHTML =
+      `<div class="segmented desmos-buttons" role="group" aria-label="Choose a graph">${buttons}</div>` +
+      '<div class="desmos-view">' +
+      '<iframe class="desmos-frame" allowfullscreen></iframe>' +
+      '<p class="desmos-missing" hidden>No Desmos link yet for this button. Paste one into src/desmos-graphs.js.</p>' +
+      '<div class="desmos-message"></div>' +
+      '</div>';
+
+    /*
+     * TRICK: one click listener on the whole box handles every button, even
+     * buttons added later. `closest` finds the button that was clicked (or
+     * contains what was clicked), and data-graph says which one it is.
+     */
+    box.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-graph]');
+      if (button) showDesmosGraph(tabName, Number(button.dataset.graph));
+    });
+
+    // Show the first button's message now. Its graph waits until the tab is opened.
+    showDesmosGraph(tabName, 0);
+  });
+}
+
+/* Press button number `index` on a tab: show its message and, once the tab has been opened, its graph. */
+function showDesmosGraph(tabName, index) {
+  const box = $(`[data-desmos-tab="${tabName}"]`);
+  const graph = graphsForTab(tabName)[index];
+  if (!box || !graph) return;
+  pressedDesmosButton[tabName] = index;
+
+  // Light up the pressed button (aria-pressed also tells screen readers which one is on).
+  $$('.desmos-buttons button', box).forEach((button) => {
+    button.setAttribute('aria-pressed', Number(button.dataset.graph) === index);
+  });
+
+  // The teaching message (hidden when the block has none).
+  const message = $('.desmos-message', box);
+  message.innerHTML = graph.message || '';
+  message.hidden = !graph.message;
+
+  // The graph, or a note if this button has no link yet.
+  const frame = $('.desmos-frame', box);
+  const missingNote = $('.desmos-missing', box);
+  const hasLink = graph.url.trim() !== '';
+  frame.hidden = !hasLink;
+  missingNote.hidden = hasLink;
+  if (hasLink && desmosTabsLoaded.has(tabName)) {
+    frame.title = 'Desmos graph: ' + graph.button; // read out by screen readers
+    frame.src = embedAddress(graph.url);
+  }
+}
+
+/*
+ * Called by main.js every time a tab is shown. The first time, load the graph of the pressed button.
+ * TRICK: until then the frame has no address, so the page never contacts
+ * desmos.com unless someone opens this tab. The other tabs load faster and
+ * keep working offline.
  */
 function loadDesmosGraphs(tabName) {
-  $$(`[data-desmos-tab="${tabName}"] .desmos-frame:not([src])`).forEach((frame) => {
-    frame.src = frame.dataset.url;
-  });
+  if (desmosTabsLoaded.has(tabName) || !graphsForTab(tabName).length) return;
+  desmosTabsLoaded.add(tabName);
+  showDesmosGraph(tabName, pressedDesmosButton[tabName] || 0);
 }
