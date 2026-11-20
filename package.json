@@ -5,7 +5,7 @@
   "description": "Interactive linear algebra teaching page: three ways to read AB, systems of equations as Ax = b, row operations as matrices, and a picture of Ax.",
   "scripts": {
     "build": "node build.js",
-    "test": "node test/arm-flying.js && node test/replay-on-click.js && node test/flying-positions.js && node test/equations-history.js",
+    "test": "node test/arm-flying.js && node test/replay-on-click.js && node test/desmos-tab.js && node test/flying-positions.js && node test/equations-history.js",
     "format": "prettier --write src/*.js src/style.css build.js test/*.js",
     "check-format": "prettier --check src/*.js src/style.css build.js test/*.js"
   },

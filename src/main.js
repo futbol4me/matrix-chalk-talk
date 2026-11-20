@@ -9,7 +9,7 @@
  *   4. starts everything (the boot function at the bottom)
  */
 
-const TABS = ['multiply', 'equations', 'picture'];
+const TABS = ['scaling', 'multiply', 'equations', 'picture'];
 let currentTab = '';
 
 /*
@@ -29,7 +29,9 @@ function showTab(name) {
   });
   if (name !== 'equations') stopPlaying();
   // A hidden tab has zero width, so its cells could not be sized. Size them now that it is visible.
-  ({ multiply: multiplyView, equations: operationView, picture: pictureView })[name].fit();
+  const productViews = { multiply: multiplyView, equations: operationView, picture: pictureView };
+  if (productViews[name]) productViews[name].fit(); // the Scaling tab has no typed matrices
+  loadDesmosGraphs(name); // does nothing for tabs without Desmos graphs
   if (name === 'equations') {
     systemView.fit();
     paintEquationsFocus(null, true);
@@ -132,6 +134,7 @@ function start(savedState) {
   initMultiplyTab();
   initEquationsTab();
   initPictureTab();
+  initDesmosGraphs();
   buildMultiplyTab(false);
   buildEquationsTab();
 

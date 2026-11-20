@@ -9,12 +9,14 @@
     history-…  Equations tab, the list of applied steps
     pic-…      Picture tab
     board-…    the four chalkboards
+  Containers marked data-desmos-tab hold graphs embedded from Desmos (see desmos.js).
   Buttons inside a button group carry data-choice="…", read by the tab code.
 -->
 <div class="page">
 <header class="top-bar">
   <h1>Matrix <em>Chalk Talk</em></h1>
   <nav class="tabs" aria-label="Sections">
+    <a class="tab-link" href="#scaling" data-tab="scaling" title="A visual intro: scaling in a matrix multiply">Scaling</a>
     <a class="tab-link" href="#multiply" data-tab="multiply" title="Three ways to read AB">Multiply</a>
     <a class="tab-link" href="#equations" data-tab="equations" title="Systems of equations, and row operations as matrices">Equations</a>
     <a class="tab-link" href="#picture" data-tab="picture" title="What mixing columns looks like">Picture</a>
@@ -22,6 +24,17 @@
 </header>
 
 <main>
+<!-- ================= Scaling (a Desmos graph; see desmos.js) ================= -->
+<section class="tab-panel" id="tab-scaling" hidden>
+  <div class="panel workbench">
+    <div>
+      <h2 class="section-title">Scaling in a matrix multiply</h2>
+      <p class="section-subtitle">A visual intro. Drag the points and sliders in the graph. It lives on desmos.com, so it needs an internet connection.</p>
+    </div>
+    <div class="desmos-graphs" data-desmos-tab="scaling"></div>
+  </div>
+</section>
+
 <!-- ================= Multiply ================= -->
 <section class="tab-panel" id="tab-multiply">
   <div class="with-board">

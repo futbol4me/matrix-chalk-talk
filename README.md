@@ -3,7 +3,9 @@
 An interactive page for an intro linear algebra class. Every idea is shown two ways at once:
 typed matrices you can point at, and a black "chalkboard" that writes the same working out by hand.
 
-It has three tabs:
+It has four tabs:
+
+- **Scaling**: a visual intro to scaling in a matrix multiply, built in Desmos and embedded in the page. It needs an internet connection.
 
 - **Multiply**: the product AB, read three ways. By columns, AB mixes A's columns. By rows, AB mixes B's rows. By column × row, AB is a sum of simple pieces.
 - **Equations**: a system of equations is one matrix equation, Ax = b. A row operation is also a matrix, E. Each E you apply is kept in a history, and when the system is solved, the product of all the E's is A⁻¹.
@@ -55,7 +57,8 @@ A later file can call anything an earlier file defined, so the order matters:
 
 1. **core.js** is the toolbox every tab uses. It defines exact fractions, matrix math, the chalkboard, the flying-number animation, and the typed `A × B = C` row.
 2. **multiply.js**, **equations.js** and **picture.js** are one file per tab. Each one uses the toolbox.
-3. **main.js** runs last. It switches tabs, handles the keyboard, and starts everything.
+3. **desmos.js** puts graphs built on desmos.com into the page. To add one, copy the address from Desmos's Share → Embed into its `DESMOS_GRAPHS` list.
+4. **main.js** runs last. It switches tabs, handles the keyboard, and starts everything.
 
 ### Every tab follows the same pattern
 
@@ -118,8 +121,9 @@ Read in this order. Each file only depends on the ones before it.
 5. **src/multiply.js**. This is the clearest example of the state, build and paint pattern. Follow one pointer move: `onPoint` in `initMultiplyTab`, then `paintMultiplyTab`, then `flyMultiplyWeights` and `multiplyBoardLines`.
 6. **src/equations.js**. Start with the comment on `equationsTab` and with `systemAfterSteps`. They explain how history works. Then read `suggestNextStep`, which is Gauss–Jordan elimination one step at a time.
 7. **src/picture.js**. This is the shortest tab. Read `drawPlot` for SVG drawing and the pointer handlers for dragging.
-8. **src/style.css**. Read the header first for the color tokens, then skim by section.
-9. **test/run.js**, then any test, to see how the page is driven by a script and checked with screenshots.
+8. **src/desmos.js**. This is short. It shows how the Scaling tab embeds a Desmos graph, and why the graph only loads when the tab opens.
+9. **src/style.css**. Read the header first for the color tokens, then skim by section.
+10. **test/run.js**, then any test, to see how the page is driven by a script and checked with screenshots.
 
 ## Where things are published
 

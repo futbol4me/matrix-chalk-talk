@@ -1401,3 +1401,20 @@ sup {
     padding: 12px 14px 20px;
   }
 }
+
+/* ================= Desmos graphs (desmos.js), used by the Scaling tab ================= */
+.desmos-graphs {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+/* The frame scales with the page but stays square, like the 500 × 500 embed Desmos suggests. */
+.desmos-frame {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 1;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}

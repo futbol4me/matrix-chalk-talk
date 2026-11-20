@@ -26,14 +26,15 @@ npm run format         # Prettier
 
 The owner does not want extra installs on their laptop: tests use the installed Google Chrome (`channel: 'chrome'` in `test/run.js`), so do not run `npx playwright install` here. `CHROME_PATH` overrides the browser; the bundled Chromium is only a fallback for machines without Chrome. Do not install anything globally. Tests write screenshots to `test/*.png` (gitignored); look at them, they are the main check that a layout or animation change worked. `test/old/` holds scripts from before the rename; they no longer run.
 
-`build.js` concatenates, in this order: `core.js`, `multiply.js`, `equations.js`, `picture.js`, `main.js`. They share one global scope, so later files call functions from earlier ones directly.
+`build.js` concatenates, in this order: `core.js`, `multiply.js`, `equations.js`, `picture.js`, `desmos.js`, `main.js`. They share one global scope, so later files call functions from earlier ones directly.
 
-## The three tabs
+## The tabs
 
-Tabs are routed on the URL hash: `#multiply`, `#equations`, `#picture`. Each tab has a state object, a build function (redraw everything), a paint function (highlights, captions, ghosts, board only), a board-lines function, and an init function. Handlers change state, then call build or paint.
+Tabs are routed on the URL hash: `#scaling`, `#multiply`, `#equations`, `#picture` (a missing or unknown hash opens Multiply). Multiply, Equations and Picture follow this pattern: Each tab has a state object, a build function (redraw everything), a paint function (highlights, captions, ghosts, board only), a board-lines function, and an init function. Handlers change state, then call build or paint.
 
 - **Multiply** (`multiply.js`, state `multiplyTab`): AB read three ways, views `'columns'`, `'rows'`, `'pieces'` (Column × row). Display `'numbers'` or `'symbols'`, editable entries, resizable shapes (1 to 4), presets, Practice mode (students type AB's entries). Clicking an entry of AB pins it and replays its dot-product flight.
 - **Equations** (`equations.js`, state `equationsTab`): top half (`sys-`) shows Ax⃗ = b⃗ as a system of equations. Bottom half (`ops-`) is an editable matrix E acting on [A | b]; each row of E is read out as a row operation (R₂ → −2R₁ + 1R₂ + 0R₃) and as the equation it produces. Applying E adds to `steps`; the current system is always recomputed from the original plus `steps` (`systemAfterSteps`). The history (`history-`) shows the product of all the E's, which becomes A⁻¹ when the system is solved. Clicking a row replays its flight.
+- **Scaling** (`body.html` section + `desmos.js`): the owner's Desmos graph, a visual intro to scaling in a matrix multiply, shown as an embed. The owner builds visuals in Desmos using embeds only (the Desmos API was considered and set aside: it needs a key from Desmos and breaks offline use). Graphs are listed in `DESMOS_GRAPHS` (`{ tab, title, url }`) and go into containers marked `data-desmos-tab`; frames get their `src` only when their tab is first shown. Embeds cannot talk to the page, so they do not sync with matrices or boards. They need internet, and the claude.ai artifact likely blocks them.
 - **Picture** (`picture.js`, state `pictureTab`): 2D plot of Ax⃗ as a tip-to-tail walk along A's columns, with draggable column tips.
 
 ## Core pieces (`core.js`)

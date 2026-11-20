@@ -32,7 +32,7 @@ const fontBase64 = fs.readFileSync(fontFile).toString('base64');
  * global scope: each file can use what the files before it defined.
  * Order matters: core.js first (shared tools), main.js last (starts the app).
  */
-const SCRIPT_FILES = ['core.js', 'multiply.js', 'equations.js', 'picture.js', 'main.js'];
+const SCRIPT_FILES = ['core.js', 'multiply.js', 'equations.js', 'picture.js', 'desmos.js', 'main.js'];
 const javascript = SCRIPT_FILES.map(readSource).join('\n');
 
 const html = `<!DOCTYPE html>
