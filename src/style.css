@@ -1404,26 +1404,27 @@ sup {
 
 /* ================= Desmos buttons, message and frame (desmos.js), used by the Scaling tab ================= */
 .desmos-graphs {
-  --desmos-frame-size: 420px; /* how wide (and tall) the graph is: change this one number to resize it */
+  --desmos-frame-size: 700px; /* how wide the graph can grow: change this one number to resize it */
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 .desmos-buttons {
   align-self: flex-start; /* as wide as its buttons, like the other button groups */
 }
-/* The graph and its message sit side by side when there is room, and stack on narrow screens. */
+/* The graph and its right-hand message panel sit side by side when there is room, and stack on narrow screens. */
 .desmos-view {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 16px;
+  gap: 18px;
 }
 .desmos-frame,
 .desmos-missing {
+  flex: 1 1 540px;
   width: 100%;
   max-width: var(--desmos-frame-size);
-  aspect-ratio: 1; /* square, like the embed Desmos suggests */
+  aspect-ratio: 4 / 3; /* 4:3 layout */
   border-radius: 10px;
 }
 .desmos-frame {
@@ -1440,13 +1441,50 @@ sup {
   border: 1.5px dashed var(--line);
   color: var(--ink2);
 }
-/* The teaching message: large, readable text with an accent bar, like the Notice box on the Multiply tab. */
+/* The right-hand teaching message panel: compact, readable card supporting markdown & inline LaTeX */
 .desmos-message {
-  flex: 1 1 260px;
-  font-size: 18px;
-  line-height: 1.5;
-  padding: 10px 14px;
+  flex: 0 1 320px;
+  min-width: 240px;
+  max-width: 360px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  padding: 12px 16px;
   border-left: 4px solid var(--accent);
   background: var(--soft);
   border-radius: 0 8px 8px 0;
+}
+.desmos-message strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.desmos-message em {
+  font-style: italic;
+}
+.desmos-message code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--paper);
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+/* Paragraphs, lists and display math inside the message (built by marked and KaTeX). */
+.desmos-message p {
+  margin: 0 0 0.6em;
+}
+.desmos-message p:last-child {
+  margin-bottom: 0;
+}
+.desmos-message ul,
+.desmos-message ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.3em;
+}
+.desmos-message .katex {
+  font-size: 1.12em; /* KaTeX math a touch larger than the text around it */
+}
+.desmos-message .katex-display {
+  margin: 0.5em 0;
+  overflow-x: auto; /* a very long formula scrolls instead of spilling out of the panel */
+  overflow-y: hidden;
 }

@@ -36,6 +36,7 @@ Delete `node_modules` to remove it all; `npm install` brings it back. What is in
 | @fontsource-variable/instrument-sans, bricolage-grotesque | the two page fonts, served locally during tests so tests work offline |
 | playwright | lets the tests open the page in Chrome, click around, and take screenshots |
 | prettier | formats the code |
+| katex, marked | render the Desmos teaching messages (LaTeX math and Markdown); the build pastes them into the page |
 
 Node.js itself (which runs the build and the tests) is the one thing that must already be on the computer.
 
@@ -57,7 +58,7 @@ A later file can call anything an earlier file defined, so the order matters:
 
 1. **core.js** is the toolbox every tab uses. It defines exact fractions, matrix math, the chalkboard, the flying-number animation, and the typed `A × B = C` row.
 2. **multiply.js**, **equations.js** and **picture.js** are one file per tab. Each one uses the toolbox.
-3. **desmos-graphs.js** lists the Scaling tab's buttons: each has a name, a teaching message and a Desmos link. **desmos.js** turns that list into buttons and a graph frame. To add a button, follow the steps at the top of desmos-graphs.js.
+3. **desmos-graphs.js** lists the Scaling tab's buttons: each has a name, a teaching message and a Desmos link. **desmos.js** turns that list into buttons and a graph frame. To add a button, follow the steps at the top of desmos-graphs.js. Messages are written as Markdown with LaTeX math between `$` signs; KaTeX and marked render them.
 4. **main.js** runs last. It switches tabs, handles the keyboard, and starts everything.
 
 ### Every tab follows the same pattern

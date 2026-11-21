@@ -14,7 +14,8 @@
  * An embedded graph cannot talk to the rest of this page, so it does not
  * follow the typed matrices or the chalkboard.
  *
- * Uses from core.js: $ and $$. Uses from desmos-graphs.js: DESMOS_GRAPHS.
+ * Uses from core.js: $ and $. Uses from desmos-graphs.js: DESMOS_GRAPHS.
+ * Uses the KaTeX and marked libraries, which build.js pastes into the page.
  * Used by main.js: initDesmosGraphs() at start-up, loadDesmosGraphs(tab) when a tab is shown.
  */
 
@@ -29,14 +30,48 @@ function graphsForTab(tabName) {
 }
 
 /*
- * Turn a Desmos link, however it was copied, into the address for embedding.
+ * Turn a Desmos link, however it was copied, into the address for the frame.
  *   https://www.desmos.com/calculator/abc123        → https://www.desmos.com/calculator/abc123?embed
  *   https://www.desmos.com/calculator/abc123?embed  → the same
  * Without "?embed", Desmos would show its full calculator with all its menus.
+ * Other Desmos links (such as notebooks) are used exactly as pasted.
  */
 function embedAddress(url) {
-  const withoutExtras = url.trim().split(/[?#]/)[0]; // drop anything after ? or #
+  const address = url.trim();
+  if (!address.includes('/calculator/')) return address;
+  const withoutExtras = address.split(/[?#]/)[0]; // drop anything after ? or #
   return withoutExtras + '?embed';
+}
+
+/*
+ * Turn a teaching message into HTML: Markdown for the text, LaTeX for the math.
+ *   $...$     inline math, e.g. $f(x) \to 2f(x)$
+ *   $$...$$   display math, centered on its own line
+ *   \$        a plain dollar sign
+ * KaTeX draws the math and marked handles the Markdown; build.js pastes both
+ * libraries into the page. A LaTeX typo shows up in red instead of breaking
+ * the page (throwOnError: false).
+ *
+ * TRICK: the math is taken out first and replaced with placeholder words,
+ * then the Markdown is processed, then the typeset math is put back. That
+ * way Markdown never sees the math, so a * or _ inside a formula cannot be
+ * mistaken for bold or italics.
+ */
+function renderMessage(text) {
+  if (!text) return '';
+  const typesetMath = [];
+  const keepMath = (latex, displayMode) => {
+    typesetMath.push(katex.renderToString(latex, { displayMode, throwOnError: false }));
+    return `MATHPIECE${typesetMath.length - 1}END`;
+  };
+  const withPlaceholders = text
+    .replace(/\\\$/g, 'DOLLARSIGN') // \$ means a real dollar sign, not math
+    .replace(/\$\$([\s\S]+?)\$\$/g, (whole, latex) => keepMath(latex, true)) // display math may span lines
+    .replace(/\$([^$\n]+?)\$/g, (whole, latex) => keepMath(latex, false));
+  const html = marked.parse(withPlaceholders, { breaks: true }); // breaks: a new line in the message is a new line on screen
+  return html
+    .replace(/MATHPIECE(\d+)END/g, (whole, index) => typesetMath[Number(index)])
+    .replace(/DOLLARSIGN/g, '$');
 }
 
 /* Build the buttons, message area and frame for every Desmos box on the page. Runs once at start-up. */
@@ -83,7 +118,7 @@ function showDesmosGraph(tabName, index) {
 
   // The teaching message (hidden when the block has none).
   const message = $('.desmos-message', box);
-  message.innerHTML = graph.message || '';
+  message.innerHTML = renderMessage(graph.message || '');
   message.hidden = !graph.message;
 
   // The graph, or a note if this button has no link yet.

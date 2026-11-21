@@ -53,6 +53,27 @@ const scalingTabState = (page) =>
       await page.evaluate(() => embedAddress('  https://www.desmos.com/calculator/abc123  ')),
       '(should end in ?embed)',
     );
+    console.log(
+      'notebook link kept as pasted:',
+      await page.evaluate(() => embedAddress('https://www.desmos.com/notebook/abc/view')),
+    );
+
+    // Messages: Markdown and LaTeX are rendered, nothing raw is left behind.
+    const message = await page.evaluate(() => {
+      const box = document.querySelector('[data-desmos-tab=scaling] .desmos-message');
+      return {
+        hasTypesetMath: !!box.querySelector('.katex'),
+        hasBold: !!box.querySelector('strong'),
+        rawDollarLeft: box.textContent.includes('$'),
+      };
+    });
+    console.log('message rendering:', JSON.stringify(message), '(math and bold true, rawDollarLeft false)');
+    const rendering = await page.evaluate(() => ({
+      display: renderMessage(String.raw`$$\frac{a}{b}$$`).includes('katex-display'),
+      typo: renderMessage(String.raw`$\frac{a}{$`).includes('katex-error'),
+      dollar: renderMessage(String.raw`costs \$5`).includes('costs $5'),
+    }));
+    console.log('display math, typo shown in red, plain dollar:', JSON.stringify(rendering), '(all true)');
 
     // Back to the first button: its graph comes back.
     await page.click('[data-desmos-tab=scaling] .desmos-buttons [data-graph="0"]');

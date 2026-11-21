@@ -15,24 +15,43 @@
  *        url      the Desmos link, pasted exactly as you copied it
  *   4. Save, then run `npm run build` and reload the page.
  *
- * Tips:
- *   - The message is plain text. Simple HTML also works: <b>bold</b>, <i>italic</i>, <br> for a new line.
+ * WRITING THE MESSAGE
+ *   The message goes between String.raw` and the closing ` (a backtick, the
+ *   key left of 1). Inside it you can write freely: new lines, apostrophes,
+ *   and LaTeX backslashes exactly as you would in LaTeX (\frac, \to, \vec).
+ *
+ *   Math:      $f(x) \to 2f(x)$          inline math between single dollar signs
+ *              $$A\vec{x} = \vec{b}$$     display math, centered on its own line
+ *   Text:      **bold**   *italic*   - item   (a dash at the start of a line makes a bullet list)
+ *   New line:  just press Enter; a blank line starts a new paragraph.
+ *   Dollar:    write \$ to show a real dollar sign.
+ *
+ *   Tip: build a formula in Desmos's own editor, copy it, and paste it between
+ *   the dollar signs: Desmos stores its formulas as LaTeX.
+ *
+ *   Two things to avoid inside a message:
+ *     - a backtick ` (it would end the message early)
+ *     - a dollar sign right before { (write $ { with a space, not ${)
+ *   A LaTeX typo does not break the page; it shows up in red so you can fix it.
+ *
+ * OTHER TIPS
  *   - Leave url as '' if you have not made the graph yet; the button then says the link is missing.
  *   - tab says which tab the button belongs on. 'scaling' is the Scaling tab.
- *   - Watch the punctuation: each value is inside 'single quotes', and each block ends with },
- *     If a message needs an apostrophe, write it as \' (for example: 'Desmos\'s graph').
+ *   - button, tab and url go inside 'single quotes', and each block ends with },
  */
 const DESMOS_GRAPHS = [
   {
     tab: 'scaling',
     button: 'Scaling you know',
-    message: 'This is scaling as you know it: f(x) → 2f(x) or f(x/2).',
+    message: String.raw`**Scaling as you know it:**
+$f(x) \to 2f(x)$ or $f(x/2)$.`,
     url: 'https://www.desmos.com/calculator/tzjabnceqh',
   },
   {
     tab: 'scaling',
     button: 'Matrix scaling',
-    message: 'Now matrix scaling: f(x) → whoa!',
-    url: 'https://www.desmos.com/notebook/wraukv5tzr/view'
+    message: String.raw`**Matrix scaling:**
+$f(x) \to$ whoa! Drag the sliders to scale each axis.`,
+    url: 'https://www.desmos.com/notebook/wraukv5tzr/view',
   },
 ];

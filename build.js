@@ -27,6 +27,37 @@ const fontFile = path.join(
 );
 const fontBase64 = fs.readFileSync(fontFile).toString('base64');
 
+/* Read a file from an installed package in node_modules as text. */
+const readPackageFile = (relativePath) =>
+  fs.readFileSync(path.join(__dirname, 'node_modules', relativePath), 'utf8');
+
+/*
+ * Two libraries for the Desmos teaching messages (see desmos.js):
+ *   KaTeX turns LaTeX like \frac{x}{2} into typeset math.
+ *   marked turns Markdown like **bold** into HTML.
+ * Both are pasted into the page, so the messages work offline too.
+ *
+ * KaTeX's stylesheet points at its math fonts as separate files. We swap
+ * each font reference for the font itself as base64 (the same TRICK as the
+ * handwriting font above), keeping only the modern woff2 format.
+ */
+const katexCss = readPackageFile('katex/dist/katex.min.css').replace(
+  /src:url\(fonts\/([\w-]+)\.woff2\) format\("woff2"\)[^;}]*/g,
+  (match, fontName) => {
+    const font = fs.readFileSync(path.join(__dirname, 'node_modules/katex/dist/fonts', fontName + '.woff2'));
+    return `src:url(data:font/woff2;base64,${font.toString('base64')}) format("woff2")`;
+  },
+);
+/*
+ * Code pasted inside <script> must never contain the text "</script", or the
+ * browser would end the script right there. Writing it as "<\/script" means
+ * the same thing to JavaScript but not to the HTML reader.
+ */
+const safeForScriptTag = (code) => code.replace(/<\/script/gi, '<\\/script');
+const libraries = ['katex/dist/katex.min.js', 'marked/marked.min.js']
+  .map((file) => safeForScriptTag(readPackageFile(file)))
+  .join('\n');
+
 /*
  * The scripts, in order. They are joined into one <script>, so they share one
  * global scope: each file can use what the files before it defined.
@@ -54,11 +85,15 @@ const html = `<!DOCTYPE html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
 <style>
 @font-face{font-family:"Patrick Hand";font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,${fontBase64}) format("woff2")}
+${katexCss}
 ${readSource('style.css')}
 </style>
 </head>
 <body>
 ${readSource('body.html')}
+<script>
+${libraries}
+</script>
 <script>
 ${javascript}
 </script>
