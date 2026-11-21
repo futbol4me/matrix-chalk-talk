@@ -33,6 +33,6 @@ const DESMOS_GRAPHS = [
     tab: 'scaling',
     button: 'Matrix scaling',
     message: 'Now matrix scaling: f(x) → whoa!',
-    url: '',
+    url: 'https://www.desmos.com/notebook/wraukv5tzr/view'
   },
 ];
