@@ -63,7 +63,15 @@ Try all three and notice the differences between your controls.`,
       String.raw`It doesn't matter what the picture looks like — **you know how to scale.**`,
     ],
     localGraph: 'scaling-scene-driver', // used while url is ''
-    zoomIntro: { from: 120, to: 13.5, functionTo: 7.2, functionBeat: 4, aspect: 4 / 3, delayMs: 500, durationMs: 2600 }, // tiny square -> graph paper -> full grid functions
+    zoomIntro: {
+      from: 120,
+      to: 13.5,
+      functionTo: 7.2,
+      functionBeat: 4,
+      aspect: 4 / 3,
+      delayMs: 500,
+      durationMs: 2600,
+    }, // tiny square -> graph paper -> full grid functions
     url: '', // paste a desmos.com/calculator/... link here to swap back to Desmos's server
   },
   {

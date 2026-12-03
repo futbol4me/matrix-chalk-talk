@@ -87,7 +87,8 @@ function restore(saved) {
       ['view', 'display', 'focusRow', 'focusColumn', 'focusTerm', 'note', 'preset'].forEach((key) => {
         if (multiply[key] !== undefined) multiplyTab[key] = multiply[key];
       });
-      if (!['crossroads', 'columns', 'rows', 'pieces'].includes(multiplyTab.view)) multiplyTab.view = 'crossroads';
+      if (!['crossroads', 'columns', 'rows', 'pieces'].includes(multiplyTab.view))
+        multiplyTab.view = 'crossroads';
       if (!['numbers', 'symbols'].includes(multiplyTab.display)) multiplyTab.display = 'numbers';
     }
 

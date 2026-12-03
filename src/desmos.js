@@ -29,7 +29,8 @@ const desmosZoomState = {};
 const desmosStepHelpers = {};
 let desmosApiPromise = null;
 
-const DESMOS_API_URL = 'https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6';
+const DESMOS_API_URL =
+  'https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6';
 
 function loadDesmosApi() {
   if (window.Desmos && window.Desmos.GraphingCalculator) return Promise.resolve(window.Desmos);
@@ -154,8 +155,7 @@ function updateFormulaOverlay(tabName) {
           `\\textcolor{#c026d3}{\\begin{bmatrix} ${b2x} \\\\ ${b2y} \\end{bmatrix}}`,
         );
         notation.innerHTML =
-          `<div class="notation-item">${block1Html}</div>` +
-          `<div class="notation-item">${block2Html}</div>`;
+          `<div class="notation-item">${block1Html}</div>` + `<div class="notation-item">${block2Html}</div>`;
         notation.hidden = false;
       }
     } else if (mStep === 3) {
@@ -167,10 +167,22 @@ function updateFormulaOverlay(tabName) {
           { x: -1.4, y: 0.4, c: '#d97706' },
         ];
         const dots = '\\textcolor{#94a3b8}{\\cdots}';
-        const xTop = pts.map((p) => `\\textcolor{${p.c}}{${p.x}}`).concat(dots).join(' & ');
-        const xBot = pts.map((p) => `\\textcolor{${p.c}}{${p.y}}`).concat(dots).join(' & ');
-        const bTop = pts.map((p) => `\\textcolor{${p.c}}{${formatScaleNum(p.x * uxN + p.y * vxN)}}`).concat(dots).join(' & ');
-        const bBot = pts.map((p) => `\\textcolor{${p.c}}{${formatScaleNum(p.x * uyN + p.y * vyN)}}`).concat(dots).join(' & ');
+        const xTop = pts
+          .map((p) => `\\textcolor{${p.c}}{${p.x}}`)
+          .concat(dots)
+          .join(' & ');
+        const xBot = pts
+          .map((p) => `\\textcolor{${p.c}}{${p.y}}`)
+          .concat(dots)
+          .join(' & ');
+        const bTop = pts
+          .map((p) => `\\textcolor{${p.c}}{${formatScaleNum(p.x * uxN + p.y * vxN)}}`)
+          .concat(dots)
+          .join(' & ');
+        const bBot = pts
+          .map((p) => `\\textcolor{${p.c}}{${formatScaleNum(p.x * uyN + p.y * vyN)}}`)
+          .concat(dots)
+          .join(' & ');
         const xSym = katex.renderToString(
           `X = \\big[\\,\\textcolor{#2563eb}{\\vec{x}_1}\\;\\;\\textcolor{#7c3aed}{\\vec{x}_2}\\;\\;\\textcolor{#d97706}{\\vec{x}_3}\\;\\;${dots}\\,\\big]`,
           { throwOnError: false },
@@ -179,8 +191,12 @@ function updateFormulaOverlay(tabName) {
           `B = \\big[\\,\\textcolor{#2563eb}{\\vec{b}_1}\\;\\;\\textcolor{#7c3aed}{\\vec{b}_2}\\;\\;\\textcolor{#d97706}{\\vec{b}_3}\\;\\;${dots}\\,\\big]`,
           { throwOnError: false },
         );
-        const xHtml = katex.renderToString(`\\begin{bmatrix} ${xTop} \\\\ ${xBot} \\end{bmatrix}`, { throwOnError: false });
-        const bHtml = katex.renderToString(`\\begin{bmatrix} ${bTop} \\\\ ${bBot} \\end{bmatrix}`, { throwOnError: false });
+        const xHtml = katex.renderToString(`\\begin{bmatrix} ${xTop} \\\\ ${xBot} \\end{bmatrix}`, {
+          throwOnError: false,
+        });
+        const bHtml = katex.renderToString(`\\begin{bmatrix} ${bTop} \\\\ ${bBot} \\end{bmatrix}`, {
+          throwOnError: false,
+        });
         wideEq.innerHTML =
           `<div class="notation-grid wide-grid">` +
           `<div class="ng-sym">${katex.renderToString('A', { throwOnError: false })}</div>` +
@@ -407,7 +423,10 @@ function playMatrixFinale(tabName) {
     sceneBtn.hidden = false;
     sceneBtn.textContent = '← Scene 1';
   }
-  setMatrixCardMessage(tabName, String.raw`Every spin, 3D tumble, zoom, and curve surf — **all live matrix math!**`);
+  setMatrixCardMessage(
+    tabName,
+    String.raw`Every spin, 3D tumble, zoom, and curve surf — **all live matrix math!**`,
+  );
 
   const durationMs = 5200;
   const startTime = performance.now();
@@ -754,11 +773,12 @@ function initDesmosGraphs() {
     box.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-graph]');
       if (button) showDesmosGraph(tabName, Number(button.dataset.graph));
+      // Hand the student's live 2 × 2 matrix from Scaling straight into the Multiply Crossroads tab.
       if (event.target.closest('.wide-next-tab')) {
-        const zs = desmosZoomState[tabName];
-        if (zs && zs.matrixMode && typeof loadMultiplyFromScaling === 'function') {
+        const zoomState = desmosZoomState[tabName];
+        if (zoomState && zoomState.matrixMode && typeof loadMultiplyFromScaling === 'function') {
           event.preventDefault();
-          loadMultiplyFromScaling(zs.ux, zs.uy, zs.vx, zs.vy);
+          loadMultiplyFromScaling(zoomState.ux, zoomState.uy, zoomState.vx, zoomState.vy);
           return;
         }
       }
@@ -985,7 +1005,8 @@ function showDesmosGraph(tabName, index) {
             if ((zs.currentStep || 1) === 4 && !zs.alg4Shown && !zs.alg4Timer && (movedX || movedY)) {
               zs.alg4Timer = setTimeout(() => {
                 zs.alg4Timer = 0;
-                if (pressedDesmosButton[tabName] !== index || zs.alg4Shown || (zs.currentStep || 1) !== 4) return;
+                if (pressedDesmosButton[tabName] !== index || zs.alg4Shown || (zs.currentStep || 1) !== 4)
+                  return;
                 zs.alg4Shown = true;
                 calc.setExpression({ id: 'drv-alg4', latex: 'a_{lg4}=1' });
                 updateFormulaOverlay(tabName);

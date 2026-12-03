@@ -888,17 +888,18 @@ function initEquationsTab() {
     if (tab.isEditing) clearSteps(); // old steps belong to the old system
     buildEquationsTab();
   });
-  const collapseBtn = $('#sys-collapse');
-  if (collapseBtn) {
-    collapseBtn.addEventListener('click', () => {
-      const section = $('#eq-system-section');
-      const hidden = !section.hidden;
-      section.hidden = hidden;
-      collapseBtn.setAttribute('aria-expanded', String(!hidden));
-      collapseBtn.innerHTML = hidden
+  // Let students tuck away the top Ax = b intro so E × [A | b] and History fit on one screen.
+  const collapseButton = $('#sys-collapse');
+  if (collapseButton) {
+    collapseButton.addEventListener('click', () => {
+      const systemSection = $('#sys-section');
+      const isNowHidden = !systemSection.hidden;
+      systemSection.hidden = isNowHidden;
+      collapseButton.setAttribute('aria-expanded', String(!isNowHidden));
+      collapseButton.innerHTML = isNowHidden
         ? 'Show A<span class="vec">x</span> = <span class="vec">b</span> intro'
         : 'Hide A<span class="vec">x</span> = <span class="vec">b</span> intro';
-      if (!hidden) {
+      if (!isNowHidden) {
         systemView.fit();
         flyUnknowns(false);
       }
