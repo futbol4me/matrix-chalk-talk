@@ -922,8 +922,9 @@ class ProductView {
       ? (totalColumns - 3) * gap + 3 * 14 + 2 * 11 + 4 * operatorGap + 6
       : (totalColumns - 3) * gap + 3 * 24 + 2 * 14 + 4 * operatorGap + 8;
     fixedWidth += (spec.gutterBeforeB || 0) + (spec.gutterBeforeB && isNarrow ? 16 : 0);
+    const minCell = isNarrow && totalColumns >= 9 ? 18 : 22;
     const cellSize = Math.max(
-      22,
+      minCell,
       Math.min(spec.maxCell || 46, Math.floor((availableWidth - fixedWidth) / totalColumns)),
     );
     this.host.classList.toggle('narrow', isNarrow);

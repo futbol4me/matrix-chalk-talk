@@ -19,7 +19,7 @@
     <a class="tab-link" href="#scaling" data-tab="scaling" title="A visual intro: scaling in a matrix multiply">Scaling</a>
     <a class="tab-link" href="#multiply" data-tab="multiply" title="Three ways to read AB">Multiply</a>
     <a class="tab-link" href="#equations" data-tab="equations" title="Systems of equations, and row operations as matrices">Equations</a>
-    <a class="tab-link" href="#picture" data-tab="picture" title="What mixing columns looks like">Picture</a>
+    <a class="tab-link is-disabled" href="#picture" data-tab="picture" aria-disabled="true" tabindex="-1" title="Coming soon — reworking with the new visual flow">Picture</a>
   </nav>
 </header>
 
@@ -35,59 +35,102 @@
   </div>
 </section>
 
-<!-- ================= Multiply ================= -->
+<!-- ================= Multiply (3B1B Crossroads Stage) ================= -->
 <section class="tab-panel" id="tab-multiply">
-  <div class="with-board">
-  <div class="panel workbench">
-    <div class="toolbar">
-      <div class="segmented" id="mul-view" role="group" aria-label="How to read the product">
-        <button type="button" data-choice="columns">Columns</button>
-        <button type="button" data-choice="rows">Rows</button>
-        <button type="button" data-choice="pieces">Column × row</button>
+  <div class="mul-studio">
+    <div class="mul-header">
+      <div class="mul-bar mul-bar-top">
+        <div class="mul-seg" id="mul-view" role="group" aria-label="How to read the product">
+          <button type="button" data-choice="crossroads" title="Falk crossroads: Row i of A meets Column j of B at AB(i,j)">Crossroads</button>
+          <button type="button" data-choice="columns" title="Scaling view: B's column mixes A's columns">Column mix</button>
+          <button type="button" data-choice="rows" title="Equations view: A's row swings 90° to mix B's rows">Row mix</button>
+          <button type="button" data-choice="pieces" title="Rank-1 layer cake: sum of (col k of A) × (row k of B)">Outer layers</button>
+        </div>
+        <div class="mul-top-right">
+          <div class="mul-seg mul-seg-sm" id="mul-stage-mode" role="group" aria-label="Stage perspective">
+            <button type="button" data-choice="flat" aria-pressed="true">Flat paper</button>
+            <button type="button" data-choice="3d" aria-pressed="false">3D stage</button>
+          </div>
+          <div class="mul-seg mul-seg-sm" id="mul-display" role="group" aria-label="Show numbers or symbols">
+            <button type="button" data-choice="numbers">Numbers</button>
+            <button type="button" data-choice="symbols">Symbols</button>
+          </div>
+          <button type="button" class="mul-btn mul-btn-practice" id="mul-practice" aria-pressed="false">Paper drill</button>
+        </div>
       </div>
-      <div class="segmented" id="mul-display" role="group" aria-label="Show numbers or symbols">
-        <button type="button" data-choice="numbers">Numbers</button>
-        <button type="button" data-choice="symbols">Symbols</button>
-      </div>
-      <label class="field" for="mul-preset"><span class="sr-only">Example</span>
-        <select id="mul-preset"></select>
-      </label>
-    </div>
-    <div class="toolbar left-aligned">
-      <div class="shape-picker" id="mul-shape"></div>
-      <div class="button-row">
-        <button type="button" class="btn toggle" id="mul-edit" aria-pressed="false">Edit numbers</button>
-        <button type="button" class="btn" id="mul-random">New numbers</button>
-        <button type="button" class="btn" id="mul-swap">Swap A and B</button>
-        <button type="button" class="btn toggle" id="mul-practice" aria-pressed="false">Practice</button>
+
+      <div class="mul-bar mul-bar-sub">
+        <label class="mul-select-wrap" for="mul-preset"><span class="sr-only">Example</span>
+          <select id="mul-preset"></select>
+        </label>
+        <div class="mul-shape-picker" id="mul-shape"></div>
+        <div class="mul-actions">
+          <button type="button" class="mul-btn mul-btn-accent" id="mul-play" title="Animate across the matrix">▶ Animate</button>
+          <button type="button" class="mul-btn" id="mul-edit" aria-pressed="false">Edit</button>
+          <button type="button" class="mul-btn" id="mul-random">New</button>
+          <button type="button" class="mul-btn" id="mul-swap">Swap</button>
+        </div>
       </div>
     </div>
-    <div class="product-scroll"><div class="product-row" id="mul-product"></div></div>
-    <div class="pieces" id="mul-pieces" hidden></div>
-    <div class="practice-bar" id="mul-practice-bar" hidden>
-      <span class="score" id="mul-score"></span>
-      <div class="meter" aria-hidden="true"><i id="mul-meter"></i></div>
-      <span id="mul-practice-message"></span>
-      <button type="button" class="btn" id="mul-reveal">Show answers</button>
-    </div>
-    <div class="footer-row">
-      <div class="stepper">
-        <button type="button" id="mul-previous" aria-label="Previous">‹</button>
-        <span id="mul-where" aria-live="polite"></span>
-        <button type="button" id="mul-next" aria-label="Next">›</button>
+
+    <div class="mul-practice-bar" id="mul-practice-bar" hidden>
+      <span class="mul-score" id="mul-score"></span>
+      <div class="mul-meter" aria-hidden="true"><i id="mul-meter"></i></div>
+      <span class="mul-practice-msg" id="mul-practice-message"></span>
+      <div class="mul-practice-actions">
+        <button type="button" class="mul-btn" id="mul-guide-toggle" aria-pressed="true" title="Show or hide the 90° Abacus pair-up hint">Guide: On</button>
+        <button type="button" class="mul-btn" id="mul-reveal">Show answers</button>
       </div>
-      <p class="caption" id="mul-caption"></p>
     </div>
-    <p class="notice" id="mul-note" hidden></p>
-    <p class="foot-note">Point at a row, column or entry to move the highlight. Click an entry of AB to pin it and replay its dot product. Arrow keys step through.</p>
-  </div>
-  <div class="board" id="board-multiply"></div>
+
+    <p class="mul-notice" id="mul-note" hidden></p>
+
+    <div class="mul-main-grid">
+      <!-- Left: The Crossroads (Falk Scheme) + 3D Perspective Stage -->
+      <div class="mul-stage-card">
+        <div class="mul-stage-viewport" id="mul-viewport">
+          <div class="mul-crossroads-scroll">
+            <div class="mul-crossroads-scene" id="mul-scene">
+              <svg class="mul-beams-svg" id="mul-beams" aria-hidden="true"></svg>
+              <div class="mul-crossroads-grid" id="mul-product"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mul-pieces-wrap" id="mul-pieces" hidden></div>
+
+        <div class="mul-stage-footer">
+          <div class="mul-stepper">
+            <button type="button" id="mul-previous" aria-label="Previous">‹</button>
+            <span id="mul-where" aria-live="polite"></span>
+            <button type="button" id="mul-next" aria-label="Next">›</button>
+          </div>
+          <p class="mul-caption" id="mul-caption"></p>
+        </div>
+      </div>
+
+      <!-- Right: Live 90° Abacus Conveyor + "On Paper" Chalkboard -->
+      <div class="mul-side-col">
+        <div class="mul-abacus-card" id="mul-abacus-card">
+          <div class="mul-abacus-head">
+            <span class="mul-abacus-title" id="mul-abacus-title">90° Turn &amp; Abacus Sum</span>
+            <button type="button" class="mul-btn mul-btn-ghost" id="mul-replay-turn" title="Replay the 90° turn animation">↻ Replay turn</button>
+          </div>
+          <div class="mul-abacus-body" id="mul-abacus"></div>
+        </div>
+        <div class="board mul-board" id="board-multiply"></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ================= Equations ================= -->
 <section class="tab-panel" id="tab-equations" hidden>
-  <div class="two-columns system">
+  <div class="eq-sys-bar">
+    <span class="eq-sys-summary" id="sys-summary">System: A<span class="vec">x</span> = <span class="vec">b</span></span>
+    <button type="button" class="btn" id="sys-collapse" aria-expanded="true">Hide A<span class="vec">x</span> = <span class="vec">b</span> intro</button>
+  </div>
+  <div class="two-columns system" id="eq-system-section">
     <div class="panel workbench">
       <div>
         <h2 class="section-title">A system of equations is one matrix equation</h2>

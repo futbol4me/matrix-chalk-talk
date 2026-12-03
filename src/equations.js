@@ -202,7 +202,7 @@ function rowOperationHTML(E, i, colorPrefix = 'k') {
         let sign;
         if (k === 0) sign = weight.isNegative ? MINUS_SIGN : '';
         else sign = weight.isNegative ? ` ${MINUS_SIGN} ` : ' + ';
-        return `${sign}<span class="${colorPrefix}${k + 1}"><b>${number}</b>R<sub>${k + 1}</sub></span>`;
+        return `<span class="${colorPrefix}${k + 1}${weight.isZero ? ' zero-term' : ''}">${sign}<b>${number}</b>R<sub>${k + 1}</sub></span>`;
       })
       .join('')
   );
@@ -306,7 +306,7 @@ function buildEquationsTab(flashSystem = false) {
     names: ['A', 'vector of unknowns', 'right-side vector'],
     maxCell: 52,
     gap: 18,
-    gapNarrow: 12,
+    gapNarrow: 5,
   });
 
   // E × [A | b] = new system.
@@ -322,7 +322,7 @@ function buildEquationsTab(flashSystem = false) {
     editA: !lookingBack, // old steps are read-only
     editB: false,
     dividerAfterColumn: { B: size, C: size },
-    gutterBeforeB: operationView.host.parentElement.clientWidth < 540 ? 50 : 60,
+    gutterBeforeB: operationView.host.parentElement.clientWidth < 540 ? 36 : 60,
     titles: [
       [stepLabel, lookingBack ? 'applied earlier' : 'type in here'],
       ['[ A | b ]', systemTitle],
@@ -536,7 +536,7 @@ function renderStatus(system) {
     status.innerHTML =
       `<b>Solved: ${answers}.</b> The left block is I, so each equation names one unknown.` +
       (stepCount
-        ? ` Your ${stepCount} step${stepCount === 1 ? '' : 's'} multiplied together, ${stepChainName(stepCount)}, turned A into I. That one matrix is A⁻¹: see it in the history above.<br><button type="button" class="btn" id="ops-check">Check it in Multiply: A⁻¹ × A</button>`
+        ? ` Your ${stepCount} step${stepCount === 1 ? '' : 's'} multiplied together, ${stepChainName(stepCount)}, turned A into I. That one matrix is A⁻¹: see it in the history below.<br><button type="button" class="btn" id="ops-check">Check it in Multiply: A⁻¹ × A</button>`
         : '');
   } else if (zeroRow !== undefined) {
     status.classList.add('stuck');
@@ -888,6 +888,22 @@ function initEquationsTab() {
     if (tab.isEditing) clearSteps(); // old steps belong to the old system
     buildEquationsTab();
   });
+  const collapseBtn = $('#sys-collapse');
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', () => {
+      const section = $('#eq-system-section');
+      const hidden = !section.hidden;
+      section.hidden = hidden;
+      collapseBtn.setAttribute('aria-expanded', String(!hidden));
+      collapseBtn.innerHTML = hidden
+        ? 'Show A<span class="vec">x</span> = <span class="vec">b</span> intro'
+        : 'Hide A<span class="vec">x</span> = <span class="vec">b</span> intro';
+      if (!hidden) {
+        systemView.fit();
+        flyUnknowns(false);
+      }
+    });
+  }
   $('#history-undo').addEventListener('click', () => {
     stopPlaying();
     tab.steps.pop();

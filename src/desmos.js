@@ -754,6 +754,14 @@ function initDesmosGraphs() {
     box.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-graph]');
       if (button) showDesmosGraph(tabName, Number(button.dataset.graph));
+      if (event.target.closest('.wide-next-tab')) {
+        const zs = desmosZoomState[tabName];
+        if (zs && zs.matrixMode && typeof loadMultiplyFromScaling === 'function') {
+          event.preventDefault();
+          loadMultiplyFromScaling(zs.ux, zs.uy, zs.vx, zs.vy);
+          return;
+        }
+      }
       if (event.target.closest('.desmos-skip-btn')) {
         finishMatrixIntro(tabName);
       }

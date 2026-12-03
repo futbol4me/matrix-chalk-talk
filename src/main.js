@@ -10,6 +10,7 @@
  */
 
 const TABS = ['scaling', 'multiply', 'equations', 'picture'];
+const DISABLED_TABS = new Set(['picture']);
 let currentTab = '';
 
 /*
@@ -17,7 +18,7 @@ let currentTab = '';
  * browser's back button and shared links work.
  */
 function showTab(name) {
-  if (!TABS.includes(name)) name = 'multiply';
+  if (!TABS.includes(name) || DISABLED_TABS.has(name)) name = 'multiply';
   if (name === currentTab) return;
   currentTab = name;
   TABS.forEach((tab) => {
@@ -28,6 +29,7 @@ function showTab(name) {
     else link.removeAttribute('aria-current');
   });
   if (name !== 'equations') stopPlaying();
+  if (name !== 'multiply' && typeof stopMultiplySweep === 'function') stopMultiplySweep();
   // A hidden tab has zero width, so its cells could not be sized. Size them now that it is visible.
   const productViews = { multiply: multiplyView, equations: operationView, picture: pictureView };
   if (productViews[name]) productViews[name].fit(); // the Scaling tab has no typed matrices
@@ -85,7 +87,7 @@ function restore(saved) {
       ['view', 'display', 'focusRow', 'focusColumn', 'focusTerm', 'note', 'preset'].forEach((key) => {
         if (multiply[key] !== undefined) multiplyTab[key] = multiply[key];
       });
-      if (!['columns', 'rows', 'pieces'].includes(multiplyTab.view)) multiplyTab.view = 'columns';
+      if (!['crossroads', 'columns', 'rows', 'pieces'].includes(multiplyTab.view)) multiplyTab.view = 'crossroads';
       if (!['numbers', 'symbols'].includes(multiplyTab.display)) multiplyTab.display = 'numbers';
     }
 
@@ -140,7 +142,15 @@ function start(savedState) {
 
   showTab(location.hash.slice(1)); // "#equations" → "equations"
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
-  $$('.tab-link').forEach((link) => link.addEventListener('click', () => showTab(link.dataset.tab)));
+  $$('.tab-link').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      if (DISABLED_TABS.has(link.dataset.tab)) {
+        event.preventDefault();
+        return;
+      }
+      showTab(link.dataset.tab);
+    }),
+  );
 
   // Arrow keys step through rows, columns or pieces on the Multiply tab (unless the student is typing).
   document.addEventListener('keydown', (event) => {
