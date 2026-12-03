@@ -772,6 +772,14 @@ function applyDraftE() {
   tab.draftE = Matrix.identity(tab.originalA.length);
   tab.isEditing = false;
   tab.hint = '';
+  if (typeof trackEvent === 'function') {
+    const after = systemAfterSteps();
+    const isSolved = Matrix.isIdentity(after.A);
+    trackEvent(isSolved ? 'equations_solved' : 'equations_apply', {
+      steps: tab.steps.length,
+      preset: tab.preset || 'custom',
+    });
+  }
   buildEquationsTab(true);
 }
 

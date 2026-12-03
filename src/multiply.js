@@ -1751,6 +1751,15 @@ function handleCellInput(event) {
     if (typed && typed.equals(multiplyTab.AB[row][column])) {
       input.classList.add('correct');
       input.readOnly = true;
+      const { m, n, p } = multiplySizes();
+      if (typeof trackEvent === 'function') {
+        trackEvent('drill_answer', {
+          correct: true,
+          guide: multiplyTab.isGuideShown,
+          shape: `${m}x${n}x${p}`,
+          cell: `${row + 1},${column + 1}`,
+        });
+      }
     }
     paintMultiplyTab(false);
     return;
@@ -1825,7 +1834,16 @@ function handleCellChange(event) {
 
   if (which === 'C') {
     const typed = Fraction.parse(text);
-    if (text.trim() && !(typed && typed.equals(multiplyTab.AB[row][column]))) input.classList.add('wrong');
+    if (text.trim() && !(typed && typed.equals(multiplyTab.AB[row][column]))) {
+      input.classList.add('wrong');
+      if (typeof trackEvent === 'function') {
+        trackEvent('drill_answer', {
+          correct: false,
+          guide: multiplyTab.isGuideShown,
+          cell: `${row + 1},${column + 1}`,
+        });
+      }
+    }
     return;
   }
   if (!Fraction.parse(text)) {
@@ -1916,6 +1934,7 @@ function initMultiplyTab() {
     tab.view = button.dataset.choice;
     tab.pinnedEntry = null;
     tab.hoveredEntry = null;
+    if (typeof trackEvent === 'function') trackEvent('multiply_lens', { lens: tab.view });
     buildMultiplyTab(true);
   });
 
@@ -1929,6 +1948,7 @@ function initMultiplyTab() {
     );
     $('#mul-scene').classList.toggle('is-3d', tab.stageMode === '3d');
     $('#mul-pieces').classList.toggle('is-3d-stack', tab.stageMode === '3d');
+    if (typeof trackEvent === 'function') trackEvent('multiply_stage', { stage: tab.stageMode });
   });
 
   // Display mode: Numbers | Symbols
@@ -1940,6 +1960,7 @@ function initMultiplyTab() {
       tab.isEditing = false;
       tab.isPracticing = false;
     }
+    if (typeof trackEvent === 'function') trackEvent('multiply_display', { display: tab.display });
     buildMultiplyTab(false);
   });
 
@@ -1947,6 +1968,7 @@ function initMultiplyTab() {
     const preset = MULTIPLY_PRESETS.find((candidate) => candidate.id === event.target.value);
     if (preset) {
       loadMultiplyPreset(preset);
+      if (typeof trackEvent === 'function') trackEvent('multiply_preset', { preset: preset.id });
       buildMultiplyTab(true);
     }
   });
@@ -1960,6 +1982,9 @@ function initMultiplyTab() {
     tab.A = resizeMatrix(tab.A, sizes.m, sizes.n);
     tab.B = resizeMatrix(tab.B, sizes.n, sizes.p);
     forgetOldNumbers();
+    if (typeof trackEvent === 'function') {
+      trackEvent('multiply_shape', { shape: `${sizes.m}x${sizes.n}x${sizes.p}` });
+    }
     buildMultiplyTab(false);
   });
 
@@ -2003,6 +2028,8 @@ function initMultiplyTab() {
     }
     buildMultiplyTab(true);
     if (tab.isPracticing) {
+      const { m, n, p } = multiplySizes();
+      if (typeof trackEvent === 'function') trackEvent('drill_start', { shape: `${m}x${n}x${p}` });
       const firstBox = $('#mul-product input.answer-box');
       if (firstBox) firstBox.focus();
     }
@@ -2011,6 +2038,7 @@ function initMultiplyTab() {
   $('#mul-guide-toggle').addEventListener('click', () => {
     tab.isGuideShown = !tab.isGuideShown;
     tab.lastFlightKey = null;
+    if (typeof trackEvent === 'function') trackEvent('drill_guide', { guide: tab.isGuideShown });
     paintMultiplyTab(true);
   });
 

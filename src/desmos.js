@@ -188,7 +188,7 @@ function updateFormulaOverlay(tabName) {
           { throwOnError: false },
         );
         const bSym = katex.renderToString(
-          `B = \\big[\\,\\textcolor{#2563eb}{\\vec{b}_1}\\;\\;\\textcolor{#7c3aed}{\\vec{b}_2}\\;\\;\\textcolor{#d97706}{\\vec{b}_3}\\;\\;${dots}\\,\\big]`,
+          `\\big[\\,\\textcolor{#2563eb}{A\\vec{x}_1}\\;\\;\\textcolor{#7c3aed}{A\\vec{x}_2}\\;\\;\\textcolor{#d97706}{A\\vec{x}_3}\\;\\;${dots}\\,\\big]`,
           { throwOnError: false },
         );
         const xHtml = katex.renderToString(`\\begin{bmatrix} ${xTop} \\\\ ${xBot} \\end{bmatrix}`, {
@@ -423,10 +423,7 @@ function playMatrixFinale(tabName) {
     sceneBtn.hidden = false;
     sceneBtn.textContent = '← Scene 1';
   }
-  setMatrixCardMessage(
-    tabName,
-    String.raw`Every spin, 3D tumble, zoom, and curve surf — **all live matrix math!**`,
-  );
+  setMatrixCardMessage(tabName, String.raw`Every spin, 3D flip, and zoom — **all live matrix math!**`);
 
   const durationMs = 5200;
   const startTime = performance.now();
@@ -487,6 +484,7 @@ Okay… now it's time to start **Chalk Talk: Matrix Multiply!**`,
 
 function applyMatrixSceneUI(tabName, stepNum) {
   const s = stepNum === 4 ? 4 : stepNum === 3 ? 3 : stepNum === 2 ? 2 : 1;
+  if (typeof trackEvent === 'function') trackEvent('scaling_scene', { scene: s });
   const box = $(`[data-desmos-tab="${tabName}"]`);
   const skipBtn = box && $('.desmos-skip-btn', box);
   const sceneBtn = box && $('.desmos-scene-btn', box);
@@ -511,14 +509,14 @@ Drag your **basis vectors** (our fancy new name for the red and green dots) to w
     );
     if (sceneBtn) {
       sceneBtn.hidden = false;
-      sceneBtn.textContent = 'Scene 3: A·X = B →';
+      sceneBtn.textContent = 'Scene 3: A·X →';
     }
   } else if (s === 3) {
     setMatrixCardMessage(
       tabName,
       String.raw`A curve is a stream of points: $X = [\vec{x}_1\;\;\vec{x}_2\;\;\vec{x}_3\;\;\cdots]$.
 
-So $AX = [A\vec{x}_1\;\;A\vec{x}_2\;\;A\vec{x}_3\;\;\cdots] = B$ — **one multiply** transforms them all in parallel!`,
+So $AX = [A\vec{x}_1\;\;A\vec{x}_2\;\;A\vec{x}_3\;\;\cdots]$ — **one multiply** transforms them all in parallel!`,
     );
     if (sceneBtn) {
       sceneBtn.hidden = false;
@@ -538,6 +536,7 @@ function setMatrixScene(tabName, stepNum) {
   const calc = desmosCalculators[tabName];
   if (!zs || !calc) return;
   const s = stepNum === 4 ? 4 : stepNum === 3 ? 3 : stepNum === 2 ? 2 : 1;
+  if (typeof trackEvent === 'function') trackEvent('scaling_scene', { scene: s });
   if (s === 4) {
     playMatrixFinale(tabName);
     return;
@@ -832,6 +831,7 @@ function showDesmosGraph(tabName, index) {
   const graph = graphsForTab(tabName)[index];
   if (!box || !graph) return;
   pressedDesmosButton[tabName] = index;
+  if (typeof trackEvent === 'function') trackEvent('scaling_graph', { button: graph.button, index });
 
   // Light up the pressed button (aria-pressed also tells screen readers which one is on).
   $$('.desmos-buttons button', box).forEach((button) => {

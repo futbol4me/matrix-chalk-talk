@@ -18,9 +18,10 @@ let currentTab = '';
  * browser's back button and shared links work.
  */
 function showTab(name) {
-  if (!TABS.includes(name) || DISABLED_TABS.has(name)) name = 'multiply';
+  if (!TABS.includes(name) || DISABLED_TABS.has(name)) name = 'scaling';
   if (name === currentTab) return;
   currentTab = name;
+  if (typeof trackTabChange === 'function') trackTabChange(name);
   TABS.forEach((tab) => {
     $('#tab-' + tab).hidden = tab !== name;
   });
@@ -138,6 +139,7 @@ function start(savedState) {
   initEquationsTab();
   initPictureTab();
   initDesmosGraphs();
+  if (typeof initTelemetry === 'function') initTelemetry();
   buildMultiplyTab(false);
   buildEquationsTab();
 

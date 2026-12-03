@@ -14,13 +14,19 @@
 -->
 <div class="page">
 <header class="top-bar">
-  <h1>Matrix <em>Chalk Talk</em></h1>
-  <nav class="tabs" aria-label="Sections">
-    <a class="tab-link" href="#scaling" data-tab="scaling" title="A visual intro: scaling in a matrix multiply">Scaling</a>
-    <a class="tab-link" href="#multiply" data-tab="multiply" title="Three ways to read AB">Multiply</a>
-    <a class="tab-link" href="#equations" data-tab="equations" title="Systems of equations, and row operations as matrices">Equations</a>
-    <a class="tab-link is-disabled" href="#picture" data-tab="picture" aria-disabled="true" tabindex="-1" title="Coming soon — reworking with the new visual flow">Picture</a>
-  </nav>
+  <div class="brand-group">
+    <h1>Matrix <em>Chalk Talk</em></h1>
+    <span class="beta-pill" title="Early BETA — built openly by Coach Ed &amp; council team">BETA</span>
+  </div>
+  <div class="top-bar-right">
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab-link" href="#scaling" data-tab="scaling" title="A visual intro: scaling in a matrix multiply">Scaling</a>
+      <a class="tab-link" href="#multiply" data-tab="multiply" title="Falk Crossroads, 90° Abacus, and Paper Drill">Multiply</a>
+      <a class="tab-link" href="#equations" data-tab="equations" title="Systems of equations, and row operations as matrices">Equations</a>
+      <a class="tab-link is-disabled" href="#picture" data-tab="picture" aria-disabled="true" tabindex="-1" title="Coming soon — reworking with the new visual flow">Picture</a>
+    </nav>
+    <a class="feedback-link" href="https://github.com/futbol4me/matrix-chalk-talk/issues" target="_blank" rel="noopener" title="Share feedback, ideas, or bug reports on GitHub">Feedback ↗</a>
+  </div>
 </header>
 
 <main>
@@ -218,4 +224,14 @@
   <div class="board" id="board-picture"></div>
 </section>
 </main>
+<footer class="site-footer">
+  <span><strong>BETA</strong> · Led by Coach Ed &amp; council team · <a href="https://github.com/futbol4me/matrix-chalk-talk" target="_blank" rel="noopener">Open source (MIT)</a></span>
+  <span class="footer-links">
+    <a href="https://github.com/futbol4me/matrix-chalk-talk/issues" target="_blank" rel="noopener">Leave comments &amp; ideas ↗</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <button type="button" class="footer-btn" id="telemetry-toggle" aria-pressed="true" title="Anonymous, cookieless usage stats for improving the lesson and our Data Science class project — no personal info">Anonymous stats: On</button>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <button type="button" class="footer-btn" id="telemetry-export" title="Download this session's anonymous event log as JSON (Jupyter / pandas ready)">Export session JSON</button>
+  </span>
+</footer>
 </div>

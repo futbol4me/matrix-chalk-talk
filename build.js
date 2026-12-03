@@ -65,6 +65,7 @@ const libraries = ['katex/dist/katex.min.js', 'marked/marked.min.js']
  */
 const SCRIPT_FILES = [
   'core.js',
+  'telemetry.js',
   'multiply.js',
   'equations.js',
   'picture.js',
