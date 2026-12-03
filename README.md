@@ -119,7 +119,11 @@ Read in this order. Each file only depends on the ones before it.
    5. `flyGhosts`
    6. `ProductView`, the longest part. Read `build`, then `paint`.
 4. **src/main.js**. Read it now, before the tabs, to see how everything starts: `start()` near the bottom, then `showTab()`.
-5. **src/multiply.js**. This is the clearest example of the state, build and paint pattern. Follow one pointer move: `onPoint` in `initMultiplyTab`, then `paintMultiplyTab`, then `flyMultiplyWeights` and `multiplyBoardLines`.
+5. **src/multiply.js** *(the Falk Crossroads + 90° Abacus studio — best place to learn callbacks & async timing)*. Read it in 4 short bites:
+   1. **Sections 1–2 (`multiplyTab`, `stopMultiplySweep`, `loadMultiplyPreset`):** how one plain state object drives everything, and how `clearInterval` stops a timer.
+   2. **Sections 3–4 (`renderCrossroadsGrid`, `fitCrossroads`, `drawCrossroadsBeams`):** how HTML is built from state, why `requestAnimationFrame` waits one frame before drawing SVG lines, and why `localBoxIn` walks `offsetParent` instead of using `getBoundingClientRect()` in 3D.
+   3. **Sections 5–6 (`paintMultiplyTab`, `renderInlineSpines`, `renderAbacusConveyor`):** how highlighting works without rebuilding cells, and how the 4 small Abacus builders (`buildCrossroadsAbacusHTML`, etc.) stay short.
+   4. **Section 9 (`handleCellClick`, `toggleSweepAnimation`, `initMultiplyTab`):** event delegation (`event.target.closest`), `ResizeObserver` callbacks, and `setInterval` timers.
 6. **src/equations.js**. Start with the comment on `equationsTab` and with `systemAfterSteps`. They explain how history works. Then read `suggestNextStep`, which is Gauss–Jordan elimination one step at a time.
 7. **src/picture.js**. This is the shortest tab. Read `drawPlot` for SVG drawing and the pointer handlers for dragging.
 8. **src/desmos-graphs.js**, then **src/desmos.js**. The first is just a list you edit. The second is short: it builds the buttons, swaps the message and graph on a click, and only loads Desmos when the tab opens.

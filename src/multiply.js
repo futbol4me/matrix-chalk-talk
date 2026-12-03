@@ -573,8 +573,8 @@ function fitCrossroads() {
   const totalHorizontalColumns = n + p;
   const isNarrow = availableWidth < 520;
   const cellGap = isNarrow ? 4 : totalHorizontalColumns >= 8 ? 6 : 8;
-  const columnGap = isNarrow ? 28 : multiplyTab.view === 'rows' ? 68 : 42;
-  const rowGap = isNarrow ? 26 : 36;
+  const columnGap = isNarrow ? 28 : multiplyTab.view === 'rows' ? 76 : 42;
+  const rowGap = isNarrow ? 34 : multiplyTab.view === 'columns' ? 50 : 36;
   const fixedPadding = (totalHorizontalColumns - 2) * cellGap + columnGap + (isNarrow ? 54 : 110);
   const maxCellSize = isNarrow
     ? 42
@@ -662,7 +662,7 @@ function crossroadsBeamsSVG(cellAt, scene, row, column, n) {
   );
 }
 
-/* SVG beams for Column mix: Col j of B drops into AB, while color-coded arcs reach A's columns. */
+/* SVG beams for Column mix: Col j of B drops into AB, while dotted arcs + dots land right on each scalar pill above A's columns. */
 function columnMixBeamsSVG(cellAt, scene, column, m, n) {
   const bTop = cellAt('B', 0, column);
   const bBottom = cellAt('B', n - 1, column);
@@ -674,6 +674,7 @@ function columnMixBeamsSVG(cellAt, scene, column, m, n) {
   const bottomBox = localBoxIn(bBottom, scene);
   const resTopBox = localBoxIn(resultTop, scene);
   const resBottomBox = localBoxIn(resultBottom, scene);
+  const scalarPills = $$('#mul-col-spine .weight-spine-pill', scene);
 
   let svg =
     `<rect x="${topBox.left - 4}" y="${topBox.top - 4}" width="${topBox.width + 8}" height="${resBottomBox.bottom - topBox.top + 8}" rx="10" fill="rgba(250,204,21,0.06)" stroke="rgba(250,204,21,0.34)" stroke-width="1.5"/>` +
@@ -684,19 +685,21 @@ function columnMixBeamsSVG(cellAt, scene, column, m, n) {
     const columnHead = cellAt('A', 0, k);
     if (!weightCell || !columnHead) continue;
     const weightBox = localBoxIn(weightCell, scene);
+    const pillBox = scalarPills[k] ? localBoxIn(scalarPills[k], scene) : null;
     const headBox = localBoxIn(columnHead, scene);
     const color = BEAM_COLORS[k % 5];
     const startX = weightBox.left - 4;
     const startY = weightBox.centerY;
-    const endX = headBox.centerX;
-    const endY = headBox.top - 5;
-    svg += `<path d="M ${startX} ${startY} Q ${endX} ${startY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1.8" opacity="0.72" stroke-dasharray="4 4"/>`;
-    svg += `<circle cx="${endX}" cy="${endY}" r="3.2" fill="${color}"/>`;
+    // Aim each dotted arc and its glowing dot straight onto the top edge of its scalar pill.
+    const endX = pillBox ? pillBox.centerX : headBox.centerX;
+    const endY = pillBox ? pillBox.top - 3 : headBox.top - 5;
+    svg += `<path d="M ${startX} ${startY} Q ${endX} ${startY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1.8" opacity="0.78" stroke-dasharray="4 4"/>`;
+    svg += `<circle cx="${endX}" cy="${endY}" r="3.6" fill="${color}" filter="url(#beam-glow)"/>`;
   }
   return svg;
 }
 
-/* SVG beams for Row mix: Row i of A shoots across to AB, and curves 90° up beside B's rows. */
+/* SVG beams for Row mix: Row i of A shoots across to AB, and dotted arcs + dots land right on each scalar pill beside B's rows. */
 function rowMixBeamsSVG(cellAt, scene, row, n, p) {
   const aLeft = cellAt('A', row, 0);
   const aRight = cellAt('A', row, n - 1);
@@ -708,6 +711,7 @@ function rowMixBeamsSVG(cellAt, scene, row, n, p) {
   const rightBox = localBoxIn(aRight, scene);
   const resLeftBox = localBoxIn(resultLeft, scene);
   const resRightBox = localBoxIn(resultRight, scene);
+  const scalarPills = $$('#mul-row-spine .weight-spine-pill', scene);
 
   let svg =
     `<rect x="${leftBox.left - 4}" y="${leftBox.top - 4}" width="${resRightBox.right - leftBox.left + 8}" height="${leftBox.height + 8}" rx="10" fill="rgba(250,204,21,0.06)" stroke="rgba(250,204,21,0.34)" stroke-width="1.5"/>` +
@@ -718,13 +722,16 @@ function rowMixBeamsSVG(cellAt, scene, row, n, p) {
     const targetRowHead = cellAt('B', k, 0);
     if (!weightCell || !targetRowHead) continue;
     const weightBox = localBoxIn(weightCell, scene);
+    const pillBox = scalarPills[k] ? localBoxIn(scalarPills[k], scene) : null;
     const rowBox = localBoxIn(targetRowHead, scene);
     const color = BEAM_COLORS[k % 5];
     const startX = weightBox.centerX;
     const startY = weightBox.top - 4;
-    const endX = rowBox.left - 50;
-    const endY = rowBox.centerY;
-    svg += `<path d="M ${startX} ${startY} Q ${startX} ${endY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1.8" opacity="0.72" stroke-dasharray="4 4"/>`;
+    // Aim each dotted arc and its glowing dot straight onto the left edge of its scalar pill.
+    const endX = pillBox ? pillBox.left - 4 : rowBox.left - 50;
+    const endY = pillBox ? pillBox.centerY : rowBox.centerY;
+    svg += `<path d="M ${startX} ${startY} Q ${startX} ${endY} ${endX} ${endY}" fill="none" stroke="${color}" stroke-width="1.8" opacity="0.78" stroke-dasharray="4 4"/>`;
+    svg += `<circle cx="${endX}" cy="${endY}" r="3.6" fill="${color}" filter="url(#beam-glow)"/>`;
   }
   return svg;
 }
@@ -1350,72 +1357,63 @@ function markBoardEntries() {
   );
 }
 
-/* Build the list of chalkboard lines matching the current lens and focused cell/column/row. */
-function multiplyBoardLines() {
-  const { A, B, AB, view, focusTerm } = multiplyTab;
-  const { m, n, p } = multiplySizes();
-  const focus = currentFocus();
-  const i = focus.row;
-  const j = focus.column;
-  const usesSymbols = multiplyTab.display === 'symbols';
-  const a = (row, col) => (usesSymbols ? symbolHTML('a', row, col) : A[row][col].toHTML());
-  const b = (row, col) => (usesSymbols ? symbolHTML('b', row, col) : B[row][col].toHTML());
-  const aWithParens = (row, col) =>
-    usesSymbols ? symbolHTML('a', row, col) : A[row][col].toHTMLWithParens();
-  const bWithParens = (row, col) =>
-    usesSymbols ? symbolHTML('b', row, col) : B[row][col].toHTMLWithParens();
-  const equals = chalkWord('=');
-  const hideAnswer = multiplyTab.isPracticing && !multiplyTab.answersRevealed && !isFocusedGroupSolved();
-  const lines = [];
-
-  if (view === 'crossroads') {
-    lines.push({
+/* Chalkboard lines for Crossroads: one dot product written out step by step. */
+function crossroadsBoardLines(boardContext) {
+  const { A, B, AB, i, j, n, usesSymbols, hideAnswer, a, b, aWithParens, bWithParens, equals } = boardContext;
+  const lines = [
+    {
       classes: 'small-text',
       html:
         chalkWord(`Entry (${i + 1}, ${j + 1})`, 'chalk-result underlined') +
         chalkWord(`= Row ${i + 1} of A · Col ${j + 1} of B`, 'chalk-aside'),
-    });
-    const pairTerms = range(n).map((k) =>
-      chalkWord(
-        usesSymbols ? aWithParens(i, k) + bWithParens(k, j) : `(${a(i, k)})(${b(k, j)})`,
-        chalkColorForIndex(k),
-      ),
+    },
+  ];
+  const pairTerms = range(n).map((k) =>
+    chalkWord(
+      usesSymbols ? aWithParens(i, k) + bWithParens(k, j) : `(${a(i, k)})(${b(k, j)})`,
+      chalkColorForIndex(k),
+    ),
+  );
+  lines.push({
+    html: chalkSum(pairTerms) + (hideAnswer ? chalkGroup(equals + chalkWord('?', 'chalk-result boxed')) : ''),
+  });
+  if (!hideAnswer && !usesSymbols) {
+    const productTerms = range(n).map((k) =>
+      chalkWord(A[i][k].times(B[k][j]).toHTMLWithParens(), chalkColorForIndex(k)),
     );
     lines.push({
+      classes: 'indented',
       html:
-        chalkSum(pairTerms) + (hideAnswer ? chalkGroup(equals + chalkWord('?', 'chalk-result boxed')) : ''),
+        chalkSum(productTerms, equals) +
+        chalkGroup(equals + chalkWord(AB[i][j].toHTML(), 'chalk-result boxed')),
     });
-    if (!hideAnswer && !usesSymbols) {
-      const productTerms = range(n).map((k) =>
-        chalkWord(A[i][k].times(B[k][j]).toHTMLWithParens(), chalkColorForIndex(k)),
-      );
-      lines.push({
-        classes: 'indented',
-        html:
-          chalkSum(productTerms, equals) +
-          chalkGroup(equals + chalkWord(AB[i][j].toHTML(), 'chalk-result boxed')),
-      });
-    } else if (!hideAnswer) {
-      lines.push({
-        classes: 'indented',
-        html: equals + chalkWord(symbolHTML('c', i, j), 'chalk-result boxed'),
-      });
-    }
+  } else if (!hideAnswer) {
     lines.push({
-      classes: 'small-text',
-      html: chalkWord(
-        'Paper trick: draw B up-right, A down-left. Every answer lives where its row and column cross.',
-        'chalk-takeaway',
-      ),
+      classes: 'indented',
+      html: equals + chalkWord(symbolHTML('c', i, j), 'chalk-result boxed'),
     });
-  } else if (view === 'columns') {
-    lines.push({
+  }
+  lines.push({
+    classes: 'small-text',
+    html: chalkWord(
+      'Paper trick: draw B up-right, A down-left. Every answer lives where its row and column cross.',
+      'chalk-takeaway',
+    ),
+  });
+  return lines;
+}
+
+/* Chalkboard lines for Column mix: Col j of B scaling A's columns into Col j of AB. */
+function columnMixBoardLines(boardContext) {
+  const { A, B, AB, j, m, n, usesSymbols, hideAnswer, a, bWithParens, equals } = boardContext;
+  const lines = [
+    {
       classes: 'small-text',
       html:
         chalkWord(`Col ${j + 1} of AB`, 'chalk-result underlined') +
         chalkWord(`is A times Col ${j + 1} of B:`, 'chalk-aside'),
-    });
-    lines.push({
+    },
+    {
       html: chalkSum(
         range(n).map(
           (k) =>
@@ -1428,66 +1426,70 @@ function multiplyBoardLines() {
             ),
         ),
       ),
+    },
+  ];
+  if (hideAnswer) {
+    lines.push({
+      classes: 'indented',
+      html:
+        equals + chalkWord('?', 'chalk-result boxed') + chalkWord(`fill in col ${j + 1}`, 'chalk-takeaway'),
     });
-    if (hideAnswer) {
-      lines.push({
-        classes: 'indented',
-        html:
-          equals + chalkWord('?', 'chalk-result boxed') + chalkWord(`fill in col ${j + 1}`, 'chalk-takeaway'),
-      });
-    } else if (usesSymbols) {
-      const symbolicColumn = range(m).map((row) =>
-        range(n)
-          .map(
-            (k) =>
-              `<span class="${chalkColorForIndex(k)}">${symbolHTML('a', row, k)}${symbolHTML('b', k, j)}</span>`,
-          )
-          .join(' + '),
-      );
-      lines.push({
-        classes: 'indented',
-        html: equals + chalkColumn(symbolicColumn, '', null, 'row'),
-      });
-    } else {
-      lines.push({
-        classes: 'indented',
-        html: chalkSum(
-          range(n).map((k) =>
-            chalkColumn(
-              range(m).map((row) => A[row][k].times(B[k][j]).toHTML()),
-              chalkColorForIndex(k),
-              null,
-              'row',
-            ),
-          ),
-          equals,
-        ),
-      });
-      lines.push({
-        classes: 'indented',
-        html:
-          equals +
+  } else if (usesSymbols) {
+    const symbolicColumn = range(m).map((row) =>
+      range(n)
+        .map(
+          (k) =>
+            `<span class="${chalkColorForIndex(k)}">${symbolHTML('a', row, k)}${symbolHTML('b', k, j)}</span>`,
+        )
+        .join(' + '),
+    );
+    lines.push({ classes: 'indented', html: equals + chalkColumn(symbolicColumn, '', null, 'row') });
+  } else {
+    lines.push({
+      classes: 'indented',
+      html: chalkSum(
+        range(n).map((k) =>
           chalkColumn(
-            range(m).map((row) => AB[row][j].toHTML()),
-            'chalk-result',
+            range(m).map((row) => A[row][k].times(B[k][j]).toHTML()),
+            chalkColorForIndex(k),
             null,
             'row',
-          ) +
-          chalkWord(`← col ${j + 1} of AB`, 'chalk-result'),
-      });
-    }
-    lines.push({
-      classes: 'small-text',
-      html: chalkWord('Same columns of A every time. Only B’s weights change.', 'chalk-takeaway'),
+          ),
+        ),
+        equals,
+      ),
     });
-  } else if (view === 'rows') {
     lines.push({
+      classes: 'indented',
+      html:
+        equals +
+        chalkColumn(
+          range(m).map((row) => AB[row][j].toHTML()),
+          'chalk-result',
+          null,
+          'row',
+        ) +
+        chalkWord(`← col ${j + 1} of AB`, 'chalk-result'),
+    });
+  }
+  lines.push({
+    classes: 'small-text',
+    html: chalkWord('Same columns of A every time. Only B’s weights change.', 'chalk-takeaway'),
+  });
+  return lines;
+}
+
+/* Chalkboard lines for Row mix: Row i of A scaling B's rows into Row i of AB. */
+function rowMixBoardLines(boardContext) {
+  const { A, B, AB, i, n, p, usesSymbols, hideAnswer, b, aWithParens, equals } = boardContext;
+  const lines = [
+    {
       classes: 'small-text',
       html:
         chalkWord(`Row ${i + 1} of AB`, 'chalk-result underlined') +
         chalkWord(`is Row ${i + 1} of A times B:`, 'chalk-aside'),
-    });
-    lines.push({
+    },
+    {
       html: chalkSum(
         range(n).map(
           (k) =>
@@ -1500,98 +1502,142 @@ function multiplyBoardLines() {
             ),
         ),
       ),
+    },
+  ];
+  if (hideAnswer) {
+    lines.push({
+      classes: 'indented',
+      html:
+        equals + chalkWord('?', 'chalk-result boxed') + chalkWord(`fill in row ${i + 1}`, 'chalk-takeaway'),
     });
-    if (hideAnswer) {
-      lines.push({
-        classes: 'indented',
-        html:
-          equals + chalkWord('?', 'chalk-result boxed') + chalkWord(`fill in row ${i + 1}`, 'chalk-takeaway'),
-      });
-    } else if (!usesSymbols) {
-      lines.push({
-        classes: 'indented',
-        html: chalkSum(
-          range(n).map((k) =>
-            chalkRow(
-              range(p).map((col) => A[i][k].times(B[k][col]).toHTML()),
-              chalkColorForIndex(k),
-              null,
-              'col',
-            ),
-          ),
-          equals,
-        ),
-      });
-      lines.push({
-        classes: 'indented',
-        html:
-          equals +
+  } else if (!usesSymbols) {
+    lines.push({
+      classes: 'indented',
+      html: chalkSum(
+        range(n).map((k) =>
           chalkRow(
-            range(p).map((col) => AB[i][col].toHTML()),
-            'chalk-result',
+            range(p).map((col) => A[i][k].times(B[k][col]).toHTML()),
+            chalkColorForIndex(k),
             null,
             'col',
-          ) +
-          chalkWord(`← row ${i + 1} of AB`, 'chalk-result'),
-      });
-    }
-    lines.push({
-      classes: 'small-text',
-      html: chalkWord(
-        'Row i of A swings vertical beside B: each number says how much of that row to mix.',
-        'chalk-takeaway',
+          ),
+        ),
+        equals,
       ),
     });
-  } else {
     lines.push({
+      classes: 'indented',
+      html:
+        equals +
+        chalkRow(
+          range(p).map((col) => AB[i][col].toHTML()),
+          'chalk-result',
+          null,
+          'col',
+        ) +
+        chalkWord(`← row ${i + 1} of AB`, 'chalk-result'),
+    });
+  }
+  lines.push({
+    classes: 'small-text',
+    html: chalkWord(
+      'Row i of A swings vertical beside B: each number says how much of that row to mix.',
+      'chalk-takeaway',
+    ),
+  });
+  return lines;
+}
+
+/* Chalkboard lines for Outer layers: how one entry sums across the n rank-1 layers. */
+function outerLayersBoardLines(boardContext) {
+  const { A, B, AB, i, j, n, focusTerm, usesSymbols, hideAnswer, equals } = boardContext;
+  const lines = [
+    {
       classes: 'small-text',
       html:
         chalkWord(`Layer ${focusTerm + 1} of ${n}`, 'chalk-result underlined') +
         chalkWord(`= Col ${focusTerm + 1} of A × Row ${focusTerm + 1} of B`, 'chalk-aside'),
-    });
-    if (!hideAnswer && !usesSymbols) {
-      const acrossLayers = chalkSum(
-        range(n).map((k) => chalkWord(A[i][k].times(B[k][j]).toHTMLWithParens(), chalkColorForIndex(k))),
-      );
-      lines.push({
-        classes: 'small-text',
-        html:
-          chalkWord(`entry (${i + 1}, ${j + 1}) across layers:`, 'chalk-aside') +
-          acrossLayers +
-          chalkGroup(equals + chalkWord(AB[i][j].toHTML(), 'chalk-result boxed')),
-      });
-    }
+    },
+  ];
+  if (!hideAnswer && !usesSymbols) {
+    const acrossLayers = chalkSum(
+      range(n).map((k) => chalkWord(A[i][k].times(B[k][j]).toHTMLWithParens(), chalkColorForIndex(k))),
+    );
     lines.push({
       classes: 'small-text',
-      html: chalkWord('Each layer is a rank-1 sheet. Stack and add all layers to get AB.', 'chalk-takeaway'),
+      html:
+        chalkWord(`entry (${i + 1}, ${j + 1}) across layers:`, 'chalk-aside') +
+        acrossLayers +
+        chalkGroup(equals + chalkWord(AB[i][j].toHTML(), 'chalk-result boxed')),
     });
   }
+  lines.push({
+    classes: 'small-text',
+    html: chalkWord('Each layer is a rank-1 sheet. Stack and add all layers to get AB.', 'chalk-takeaway'),
+  });
+  return lines;
+}
 
-  // If A or B is an elementary matrix, call out the row or column operation on the board.
-  if (!usesSymbols) {
-    const left = recognizeSpecialMatrix(A);
-    const right = recognizeSpecialMatrix(B);
-    const isElementary = (special) => special && ['add', 'scale', 'swap'].includes(special.kind);
-    if (isElementary(left)) {
-      lines.push({
-        classes: 'small-text',
-        html:
-          chalkWord('A on the left does', 'chalk-operation') +
-          chalkWord(rowOperationLabel({ type: left.kind, ...left }), 'chalk-operation boxed') +
-          chalkWord('to B', 'chalk-operation'),
-      });
-    }
-    if (isElementary(right)) {
-      lines.push({
-        classes: 'small-text',
-        html:
-          chalkWord('B on the right does', 'chalk-operation') +
-          chalkWord(rowOperationLabel(columnOperationOf(right), 'C'), 'chalk-operation boxed') +
-          chalkWord('to A', 'chalk-operation'),
-      });
-    }
+/* Extra blue chalkboard callout when A or B is an elementary row/column operation matrix. */
+function elementaryOperationBoardLines(A, B, usesSymbols) {
+  if (usesSymbols) return [];
+  const lines = [];
+  const left = recognizeSpecialMatrix(A);
+  const right = recognizeSpecialMatrix(B);
+  const isElementary = (special) => special && ['add', 'scale', 'swap'].includes(special.kind);
+  if (isElementary(left)) {
+    lines.push({
+      classes: 'small-text',
+      html:
+        chalkWord('A on the left does', 'chalk-operation') +
+        chalkWord(rowOperationLabel({ type: left.kind, ...left }), 'chalk-operation boxed') +
+        chalkWord('to B', 'chalk-operation'),
+    });
+  }
+  if (isElementary(right)) {
+    lines.push({
+      classes: 'small-text',
+      html:
+        chalkWord('B on the right does', 'chalk-operation') +
+        chalkWord(rowOperationLabel(columnOperationOf(right), 'C'), 'chalk-operation boxed') +
+        chalkWord('to A', 'chalk-operation'),
+    });
   }
   return lines;
+}
+
+/* Build the list of chalkboard lines matching the current lens and focused cell/column/row. */
+function multiplyBoardLines() {
+  const { A, B, AB, view, focusTerm } = multiplyTab;
+  const { m, n, p } = multiplySizes();
+  const focus = currentFocus();
+  const usesSymbols = multiplyTab.display === 'symbols';
+  const boardContext = {
+    A,
+    B,
+    AB,
+    i: focus.row,
+    j: focus.column,
+    m,
+    n,
+    p,
+    focusTerm,
+    usesSymbols,
+    hideAnswer: multiplyTab.isPracticing && !multiplyTab.answersRevealed && !isFocusedGroupSolved(),
+    a: (row, col) => (usesSymbols ? symbolHTML('a', row, col) : A[row][col].toHTML()),
+    b: (row, col) => (usesSymbols ? symbolHTML('b', row, col) : B[row][col].toHTML()),
+    aWithParens: (row, col) => (usesSymbols ? symbolHTML('a', row, col) : A[row][col].toHTMLWithParens()),
+    bWithParens: (row, col) => (usesSymbols ? symbolHTML('b', row, col) : B[row][col].toHTMLWithParens()),
+    equals: chalkWord('='),
+  };
+
+  let lines;
+  if (view === 'crossroads') lines = crossroadsBoardLines(boardContext);
+  else if (view === 'columns') lines = columnMixBoardLines(boardContext);
+  else if (view === 'rows') lines = rowMixBoardLines(boardContext);
+  else lines = outerLayersBoardLines(boardContext);
+
+  return lines.concat(elementaryOperationBoardLines(A, B, usesSymbols));
 }
 
 /* ================================================================

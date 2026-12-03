@@ -2030,9 +2030,9 @@ sup {
   transform-style: preserve-3d;
 }
 .quadrant-corner {
-  align-self: end;
-  justify-self: end;
-  padding-bottom: 6px;
+  align-self: start;
+  justify-self: start;
+  padding-top: 2px;
 }
 .quadrant-b {
   align-self: end;
@@ -2122,10 +2122,6 @@ sup {
 .crossroads-matrix-label.label-a {
   justify-content: flex-end;
   margin-top: 2px;
-}
-/* Make room under A when Column mix docks weight pills along A's bottom edge */
-.crossroads-scene[data-view='columns'] .crossroads-matrix-label.label-a {
-  margin-top: 26px;
 }
 
 .crossroads-matrix-wrap {
@@ -2272,7 +2268,8 @@ input.crossroads-cell.invalid {
 }
 
 /*
- * Floating weight spines docked beside B (Row mix) or under A (Column mix).
+ * Floating weight spines docked beside B (Row mix) or directly above A (Column mix),
+ * right where the dotted arcs and glowing dots land.
  * TRICK: Using `position: absolute` outside the brackets lets these pills appear
  * without shifting A or B by even 1 pixel, preserving Crossroads alignment.
  */
@@ -2290,7 +2287,7 @@ input.crossroads-cell.invalid {
 }
 .weight-spine-columns {
   position: absolute;
-  top: calc(100% + 6px);
+  bottom: calc(100% + 8px);
   left: 12px;
   right: 12px;
   display: grid;
