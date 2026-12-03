@@ -1,0 +1,929 @@
+{
+  "title": "Scaling Deck: Unit-Square Clicker (6 Beats)",
+  "savedAt": "2026-12-02T03:36:35.438Z",
+  "state": {
+    "version": 11,
+    "graph": {
+      "viewport": {
+        "xmin": -120,
+        "ymin": -90,
+        "xmax": 120,
+        "ymax": 90
+      },
+      "showGrid": false,
+      "showXAxis": true,
+      "showYAxis": true
+    },
+    "expressions": {
+      "list": [
+        {
+          "type": "expression",
+          "id": "drv-k",
+          "color": "#2563eb",
+          "latex": "k_{step}=1",
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "1",
+            "max": "6",
+            "step": "1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "drv-sx",
+          "color": "#dc2626",
+          "latex": "s_{x}=1",
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "-5",
+            "max": "5",
+            "step": "0.1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "drv-sy",
+          "color": "#16a34a",
+          "latex": "s_{y}=1",
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "-5",
+            "max": "5",
+            "step": "0.1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "drv-zin",
+          "color": "#64748b",
+          "latex": "z_{in}=0",
+          "hidden": true,
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "0",
+            "max": "1",
+            "step": "0.01"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "drv-mcue",
+          "color": "#64748b",
+          "latex": "m_{cue}=\\left\\{z_{in}\\ge0.8:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-min",
+          "color": "#64748b",
+          "latex": "m_{in}=\\operatorname{min}\\left(1,\\operatorname{max}\\left(0,\\frac{z_{in}-0.65}{0.3}\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-unlock",
+          "color": "#64748b",
+          "latex": "u_{nlock}=0",
+          "hidden": true,
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "0",
+            "max": "1",
+            "step": "1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "drv-alg4",
+          "color": "#64748b",
+          "latex": "a_{lg4}=0",
+          "hidden": true,
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "0",
+            "max": "1",
+            "step": "1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "drv-wrap",
+          "color": "#64748b",
+          "latex": "w_{rap}=0",
+          "hidden": true,
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "0",
+            "max": "1",
+            "step": "1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "drv-next",
+          "color": "#64748b",
+          "latex": "N_{ext}=k_{step}\\to\\left\\{u_{nlock}=1:\\operatorname{mod}\\left(k_{step},6\\right)+1,k_{step}\\right\\},s_{x}\\to\\left\\{u_{nlock}=1:1,s_{x}\\right\\},s_{y}\\to\\left\\{u_{nlock}=1:1,s_{y}\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-reset",
+          "color": "#64748b",
+          "latex": "R_{eset}=k_{step}\\to1,s_{x}\\to1,s_{y}\\to1"
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-gates",
+          "title": "Scene Gates (1:x, 2:+y, 3:+corner, 4:cbrt, 5:ellipse, 6:everything)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-mx",
+          "folderId": "drv-f-gates",
+          "color": "#dc2626",
+          "latex": "m_{x}=\\left\\{k_{step}\\ge1:1,0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-my",
+          "folderId": "drv-f-gates",
+          "color": "#16a34a",
+          "latex": "m_{y}=\\left\\{k_{step}\\ge2:1,0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-mp",
+          "folderId": "drv-f-gates",
+          "color": "#7c3aed",
+          "latex": "m_{p}=\\left\\{k_{step}\\ge3:1,0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-mf",
+          "folderId": "drv-f-gates",
+          "color": "#c74440",
+          "latex": "m_{f}=\\left\\{k_{step}=4:1,0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-mc",
+          "folderId": "drv-f-gates",
+          "color": "#0d9488",
+          "latex": "m_{c}=\\left\\{k_{step}=5:1,0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-ma",
+          "folderId": "drv-f-gates",
+          "color": "#d97706",
+          "latex": "m_{a}=\\left\\{k_{step}=6:1,0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-msheet",
+          "folderId": "drv-f-gates",
+          "color": "#64748b",
+          "latex": "m_{sheet}=\\left\\{k_{step}\\le3:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-mfull",
+          "folderId": "drv-f-gates",
+          "color": "#64748b",
+          "latex": "m_{full}=\\left\\{k_{step}\\ge4:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-win-gate",
+          "folderId": "drv-f-gates",
+          "color": "#16a34a",
+          "latex": "w_{in}=\\left\\{\\left|\\left|s_{x}\\right|-3\\right|+\\left|\\left|s_{y}\\right|-2\\right|<0.05:m_{c},0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-wpos-gate",
+          "folderId": "drv-f-gates",
+          "color": "#16a34a",
+          "latex": "w_{pos}=\\left\\{\\left|s_{x}-3\\right|+\\left|s_{y}-2\\right|<0.05:m_{c},0\\right\\}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-wflip-gate",
+          "folderId": "drv-f-gates",
+          "color": "#7c3aed",
+          "latex": "w_{flip}=w_{in}-w_{pos}"
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-grid",
+          "title": "Layer: Scaled Grid & Cell",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-O",
+          "folderId": "drv-f-grid",
+          "color": "#334155",
+          "latex": "O=\\left(0,0\\right)",
+          "hidden": true,
+          "dragMode": "NONE"
+        },
+        {
+          "type": "expression",
+          "id": "drv-G-def",
+          "folderId": "drv-f-grid",
+          "color": "#94a3b8",
+          "latex": "G\\left(t\\right)=g_{rid}\\left(t,6,1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-G-plot",
+          "folderId": "drv-f-grid",
+          "color": "#94a3b8",
+          "latex": "G\\left(t\\right)",
+          "hidden": true,
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "1",
+          "lineOpacity": "0.28"
+        },
+        {
+          "type": "expression",
+          "id": "drv-S-def",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "S\\left(t\\right)=\\left(s_{x}\\cdot G\\left(t\\right).x,s_{y}\\cdot G\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-cgrid",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "C_{grid}=\\operatorname{rgb}\\left(\\left\\{s_{x}\\cdot s_{y}=0:217,s_{x}\\cdot s_{y}<0:225,s_{x}<0:124,37\\right\\},\\left\\{s_{x}\\cdot s_{y}=0:119,s_{x}\\cdot s_{y}<0:29,s_{x}<0:58,99\\right\\},\\left\\{s_{x}\\cdot s_{y}=0:6,s_{x}\\cdot s_{y}<0:72,s_{x}<0:237,235\\right\\}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-S-plot",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "S\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "1.2",
+          "lineOpacity": "0.48m_{sheet}",
+          "colorLatex": "C_{grid}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-Gfull-def",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "G_{full}\\left(t\\right)=g_{rid}\\left(t,24,1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-Sfull-def",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "S_{full}\\left(t\\right)=\\left(s_{x}\\cdot G_{full}\\left(t\\right).x,s_{y}\\cdot G_{full}\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-Sfull-plot",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "S_{full}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "1.2",
+          "lineOpacity": "0.44m_{full}",
+          "colorLatex": "C_{grid}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-cell-def",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "c_{ell}=\\left[O,\\left(s_{x},0\\right),\\left(s_{x},s_{y}\\right),\\left(0,s_{y}\\right)\\right]",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-cell-poly",
+          "folderId": "drv-f-grid",
+          "color": "#2563eb",
+          "latex": "\\operatorname{polygon}\\left(c_{ell}\\right)",
+          "lines": true,
+          "lineWidth": "1.8",
+          "lineOpacity": "0.6m_{in}",
+          "fillOpacity": "0.14m_{in}",
+          "colorLatex": "C_{grid}"
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-clicker",
+          "title": "Scene Driver: Click Unit Square (1 -> 6)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-unit-def",
+          "folderId": "drv-f-clicker",
+          "color": "#d97706",
+          "latex": "u_{nit}=\\left[O,\\left(1,0\\right),\\left(1,1\\right),\\left(0,1\\right)\\right]",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-unit-poly",
+          "folderId": "drv-f-clicker",
+          "color": "#d97706",
+          "latex": "\\operatorname{polygon}\\left(u_{nit}\\right)",
+          "lines": true,
+          "lineStyle": "DASHED",
+          "lineWidth": "2.6",
+          "lineOpacity": "0.95m_{in}\\cdot u_{nlock}",
+          "fillOpacity": "0.24m_{in}\\cdot u_{nlock}",
+          "clickableInfo": {
+            "enabled": true,
+            "latex": "N_{ext}"
+          }
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-basis",
+          "title": "Layer: Fixed Basis (i, j) & Scale Handles",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-i0",
+          "folderId": "drv-f-basis",
+          "color": "#dc2626",
+          "latex": "I_{0}=\\left(\\left\\{m_{cue}=1:1\\right\\},0\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "11m_{x}\\cdot m_{in}",
+          "pointOpacity": "m_{x}\\cdot m_{in}",
+          "showLabel": true,
+          "label": "`\\hat{i}`",
+          "labelOrientation": "below"
+        },
+        {
+          "type": "expression",
+          "id": "drv-j0",
+          "folderId": "drv-f-basis",
+          "color": "#16a34a",
+          "latex": "J_{0}=\\left(\\left\\{m_{y}=1:0\\right\\},1\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "11m_{y}",
+          "pointOpacity": "m_{y}",
+          "showLabel": true,
+          "label": "`\\hat{j}`",
+          "labelOrientation": "left"
+        },
+        {
+          "type": "expression",
+          "id": "drv-vx-def",
+          "folderId": "drv-f-basis",
+          "color": "#dc2626",
+          "latex": "v_{x}\\left(t\\right)=s_{eg}\\left(t,O,\\left(1,0\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-vx-plot",
+          "folderId": "drv-f-basis",
+          "color": "#dc2626",
+          "latex": "v_{x}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "3.5",
+          "lineOpacity": "m_{x}\\cdot m_{in}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-vy-def",
+          "folderId": "drv-f-basis",
+          "color": "#16a34a",
+          "latex": "v_{y}\\left(t\\right)=s_{eg}\\left(t,O,\\left(0,1\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-vy-plot",
+          "folderId": "drv-f-basis",
+          "color": "#16a34a",
+          "latex": "v_{y}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "3.5",
+          "lineOpacity": "m_{y}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-lx",
+          "folderId": "drv-f-basis",
+          "color": "#dc2626",
+          "latex": "L_{x}=\\left(\\left\\{m_{x}\\cdot\\left|s_{x}-1\\right|>0.001:s_{x}\\right\\},0\\right)",
+          "dragMode": "NONE",
+          "pointSize": "1",
+          "showLabel": true,
+          "label": "`${s_x}\\hat{i}`",
+          "labelOrientation": "above"
+        },
+        {
+          "type": "expression",
+          "id": "drv-ly",
+          "folderId": "drv-f-basis",
+          "color": "#16a34a",
+          "latex": "L_{y}=\\left(0,\\left\\{m_{y}\\cdot\\left|s_{y}-1\\right|>0.001:s_{y}\\right\\}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "1",
+          "showLabel": true,
+          "label": "`${s_y}\\hat{j}`",
+          "labelOrientation": "right"
+        },
+        {
+          "type": "expression",
+          "id": "drv-hx",
+          "folderId": "drv-f-basis",
+          "color": "#dc2626",
+          "latex": "h_{x}=\\left(s_{x},0\\right)",
+          "dragMode": "X",
+          "pointSize": "15m_{x}\\cdot m_{in}",
+          "pointOpacity": "m_{x}\\cdot m_{in}",
+          "showLabel": false
+        },
+        {
+          "type": "expression",
+          "id": "drv-hy",
+          "folderId": "drv-f-basis",
+          "color": "#16a34a",
+          "latex": "h_{y}=\\left(0,s_{y}\\right)",
+          "dragMode": "Y",
+          "pointSize": "15m_{y}",
+          "pointOpacity": "m_{y}",
+          "showLabel": false
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-corner",
+          "title": "Layer: Corner Dot (Beat 3+)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-lp",
+          "folderId": "drv-f-corner",
+          "color": "#7c3aed",
+          "latex": "L_{p}=\\left(\\left\\{m_{p}\\cdot\\left(\\left|s_{x}-1\\right|+\\left|s_{y}-1\\right|\\right)>0.001:s_{x}\\right\\},s_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "1",
+          "showLabel": true,
+          "label": "`(${s_x}, ${s_y})`",
+          "labelOrientation": "above"
+        },
+        {
+          "type": "expression",
+          "id": "drv-p",
+          "folderId": "drv-f-corner",
+          "color": "#7c3aed",
+          "latex": "P=\\left(s_{x},s_{y}\\right)",
+          "dragMode": "XY",
+          "pointSize": "15m_{p}",
+          "pointOpacity": "m_{p}",
+          "showLabel": false
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-cbrt",
+          "title": "Layer: 3rd Root Function (Beat 4)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-F1-def",
+          "folderId": "drv-f-cbrt",
+          "color": "#c74440",
+          "latex": "F_{1}\\left(t\\right)=\\left(t,2t^{\\frac{1}{3}}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-F1-ref",
+          "folderId": "drv-f-cbrt",
+          "color": "#64748b",
+          "latex": "F_{1}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-40",
+            "max": "40"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "2",
+          "lineOpacity": "0.55m_{f}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-F1s-def",
+          "folderId": "drv-f-cbrt",
+          "color": "#c74440",
+          "latex": "F_{1s}\\left(t\\right)=\\left(s_{x}\\cdot F_{1}\\left(t\\right).x,s_{y}\\cdot F_{1}\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-F1s-plot",
+          "folderId": "drv-f-cbrt",
+          "color": "#c74440",
+          "latex": "F_{1s}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-40",
+            "max": "40"
+          },
+          "lineWidth": "3.2",
+          "lineOpacity": "0.95m_{f}"
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-ellipse",
+          "title": "Layer: Circle -> Ellipse Game (Beat 5)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-C1-def",
+          "folderId": "drv-f-ellipse",
+          "color": "#64748b",
+          "latex": "C_{1}\\left(t\\right)=c_{ir}\\left(t,O,1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-C1-ref",
+          "folderId": "drv-f-ellipse",
+          "color": "#64748b",
+          "latex": "C_{1}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.8",
+          "lineOpacity": "0.5m_{c}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-Et-def",
+          "folderId": "drv-f-ellipse",
+          "color": "#d97706",
+          "latex": "E_{t}\\left(t\\right)=\\left(3\\cdot C_{1}\\left(t\\right).x,2\\cdot C_{1}\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-Et-plot",
+          "folderId": "drv-f-ellipse",
+          "color": "#d97706",
+          "latex": "E_{t}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "3",
+          "lineOpacity": "0.9m_{c}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-C1s-def",
+          "folderId": "drv-f-ellipse",
+          "color": "#0d9488",
+          "latex": "C_{1s}\\left(t\\right)=\\left(s_{x}\\cdot C_{1}\\left(t\\right).x,s_{y}\\cdot C_{1}\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-C1s-plot",
+          "folderId": "drv-f-ellipse",
+          "color": "#0d9488",
+          "latex": "C_{1s}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "3.2",
+          "lineOpacity": "0.95m_{c}"
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-all",
+          "title": "Layer: Everything Scales (Beat 6 — Star, Curves, Points)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-star0-def",
+          "folderId": "drv-f-all",
+          "color": "#64748b",
+          "latex": "S_{tar0}=\\left[\\left(3,-1\\right),\\left(2.78,-1.59\\right),\\left(2.14,-1.62\\right),\\left(2.64,-2.02\\right),\\left(2.47,-2.63\\right),\\left(3,-2.28\\right),\\left(3.53,-2.63\\right),\\left(3.36,-2.02\\right),\\left(3.86,-1.62\\right),\\left(3.22,-1.59\\right)\\right]",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-star0-poly",
+          "folderId": "drv-f-all",
+          "color": "#64748b",
+          "latex": "\\operatorname{polygon}\\left(S_{tar0}\\right)",
+          "lines": true,
+          "lineStyle": "DASHED",
+          "lineWidth": "1.4",
+          "lineOpacity": "0.45m_{a}",
+          "fillOpacity": "0.05m_{a}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-stars-def",
+          "folderId": "drv-f-all",
+          "color": "#d97706",
+          "latex": "S_{tars}=\\left(s_{x}\\cdot S_{tar0}.x,s_{y}\\cdot S_{tar0}.y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-stars-poly",
+          "folderId": "drv-f-all",
+          "color": "#d97706",
+          "latex": "\\operatorname{polygon}\\left(S_{tars}\\right)",
+          "lines": true,
+          "lineWidth": "2.4",
+          "lineOpacity": "0.95m_{a}",
+          "fillOpacity": "0.22m_{a}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-sin0-def",
+          "folderId": "drv-f-all",
+          "color": "#6366f1",
+          "latex": "F_{sin}\\left(t\\right)=\\left(t,0.45\\sin\\left(2.4t\\right)-3.6\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-sin0-plot",
+          "folderId": "drv-f-all",
+          "color": "#64748b",
+          "latex": "F_{sin}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-18",
+            "max": "18"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.5",
+          "lineOpacity": "0.45m_{a}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-sins-def",
+          "folderId": "drv-f-all",
+          "color": "#6366f1",
+          "latex": "F_{sins}\\left(t\\right)=\\left(s_{x}\\cdot F_{sin}\\left(t\\right).x,s_{y}\\cdot F_{sin}\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-sins-plot",
+          "folderId": "drv-f-all",
+          "color": "#6366f1",
+          "latex": "F_{sins}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-18",
+            "max": "18"
+          },
+          "lineWidth": "2.8",
+          "lineOpacity": "0.95m_{a}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-arc0-def",
+          "folderId": "drv-f-all",
+          "color": "#c74440",
+          "latex": "F_{arc}\\left(t\\right)=\\left(t,0.45\\left(t-2.4\\right)^{2}+1.1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-arc0-plot",
+          "folderId": "drv-f-all",
+          "color": "#64748b",
+          "latex": "F_{arc}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-10",
+            "max": "14"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.5",
+          "lineOpacity": "0.45m_{a}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-arcs-def",
+          "folderId": "drv-f-all",
+          "color": "#c74440",
+          "latex": "F_{arcs}\\left(t\\right)=\\left(s_{x}\\cdot F_{arc}\\left(t\\right).x,s_{y}\\cdot F_{arc}\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-arcs-plot",
+          "folderId": "drv-f-all",
+          "color": "#c74440",
+          "latex": "F_{arcs}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-10",
+            "max": "14"
+          },
+          "lineWidth": "2.8",
+          "lineOpacity": "0.95m_{a}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-c2-def",
+          "folderId": "drv-f-all",
+          "color": "#0d9488",
+          "latex": "C_{2}\\left(t\\right)=c_{ir}\\left(t,\\left(-2.5,1.3\\right),0.65\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-c2-plot",
+          "folderId": "drv-f-all",
+          "color": "#64748b",
+          "latex": "C_{2}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.5",
+          "lineOpacity": "0.45m_{a}"
+        },
+        {
+          "type": "expression",
+          "id": "drv-c2s-def",
+          "folderId": "drv-f-all",
+          "color": "#0d9488",
+          "latex": "C_{2s}\\left(t\\right)=\\left(s_{x}\\cdot C_{2}\\left(t\\right).x,s_{y}\\cdot C_{2}\\left(t\\right).y\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-c2s-plot",
+          "folderId": "drv-f-all",
+          "color": "#0d9488",
+          "latex": "C_{2s}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "2.8",
+          "lineOpacity": "0.95m_{a}"
+        },
+        {
+          "type": "folder",
+          "id": "drv-f-cues",
+          "title": "Live Algebra 2 Formulas & Match Feedback",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "drv-cue-f4base",
+          "folderId": "drv-f-cues",
+          "color": "#64748b",
+          "latex": "C_{f4b}=\\left(\\left\\{k_{step}\\cdot m_{cue}\\cdot a_{lg4}\\cdot\\left(1-w_{rap}\\right)=4:-6.7\\right\\},4.65\\right)",
+          "dragMode": "NONE",
+          "pointSize": "0",
+          "showLabel": true,
+          "label": "`y = 2x^{1/3}`",
+          "labelOrientation": "right",
+          "labelSize": "1.15"
+        },
+        {
+          "type": "expression",
+          "id": "drv-cue-f4",
+          "folderId": "drv-f-cues",
+          "color": "#c74440",
+          "latex": "C_{f4}=\\left(\\left\\{k_{step}\\cdot m_{cue}\\cdot a_{lg4}\\cdot\\left(1-w_{rap}\\right)=4:-6.7\\right\\},3.75\\right)",
+          "dragMode": "NONE",
+          "pointSize": "0",
+          "showLabel": true,
+          "label": "`y = ${s_y} \\cdot 2\\left(\\frac{x}{${s_x}}\\right)^{1/3}`",
+          "labelOrientation": "right",
+          "labelSize": "1.35"
+        },
+        {
+          "type": "expression",
+          "id": "drv-cue-f5",
+          "folderId": "drv-f-cues",
+          "color": "#0d9488",
+          "latex": "C_{f5}=\\left(\\left\\{k_{step}\\cdot m_{cue}\\cdot\\left(1-w_{rap}\\right)=5:-6.7\\right\\},4.35\\right)",
+          "dragMode": "NONE",
+          "pointSize": "0",
+          "showLabel": true,
+          "label": "`\\left(\\frac{x}{${s_x}}\\right)^2 + \\left(\\frac{y}{${s_y}}\\right)^2 = 1`",
+          "labelOrientation": "right",
+          "labelSize": "1.35"
+        },
+        {
+          "type": "expression",
+          "id": "drv-cue-wpos",
+          "folderId": "drv-f-cues",
+          "color": "#16a34a",
+          "latex": "W_{pos}=\\left(\\left\\{w_{pos}\\cdot m_{cue}=1:-6.7\\right\\},-4.65\\right)",
+          "dragMode": "NONE",
+          "pointSize": "0",
+          "showLabel": true,
+          "label": "Matched!  Can you match it a different way?",
+          "labelOrientation": "right",
+          "labelSize": "1.25"
+        },
+        {
+          "type": "expression",
+          "id": "drv-cue-wflip",
+          "folderId": "drv-f-cues",
+          "color": "#7c3aed",
+          "latex": "W_{flip}=\\left(\\left\\{w_{flip}\\cdot m_{cue}=1:-6.7\\right\\},-4.65\\right)",
+          "dragMode": "NONE",
+          "pointSize": "0",
+          "showLabel": true,
+          "label": "Flipped & matched!",
+          "labelOrientation": "right",
+          "labelSize": "1.25"
+        },
+        {
+          "type": "folder",
+          "id": "copilot-plumbing",
+          "title": "Copilot",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "copilot-plumb-half",
+          "folderId": "copilot-plumbing",
+          "color": "#c74440",
+          "latex": "h_{alf}=\\arccos\\left(-1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "copilot-plumb-grid",
+          "folderId": "copilot-plumbing",
+          "color": "#388c46",
+          "latex": "g_{rid}\\left(t,n,s\\right)=\\operatorname{join}\\left(\\left(s\\cdot\\left[-\\operatorname{floor}\\left(\\frac{n}{s}\\right)...\\operatorname{floor}\\left(\\frac{n}{s}\\right)\\right],n\\left(2t-1\\right)\\right),\\left(n\\left(2t-1\\right),s\\cdot\\left[-\\operatorname{floor}\\left(\\frac{n}{s}\\right)...\\operatorname{floor}\\left(\\frac{n}{s}\\right)\\right]\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "copilot-plumb-seg",
+          "folderId": "copilot-plumbing",
+          "color": "#6042a6",
+          "latex": "s_{eg}\\left(t,A,B\\right)=\\left(1-t\\right)A+tB",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "copilot-plumb-cir",
+          "folderId": "copilot-plumbing",
+          "color": "#2d70b3",
+          "latex": "c_{ir}\\left(t,c,r_{0}\\right)=c+r_{0}\\cdot\\left(\\cos\\left(2h_{alf}t\\right),\\sin\\left(2h_{alf}t\\right)\\right)",
+          "hidden": true
+        }
+      ]
+    }
+  }
+}

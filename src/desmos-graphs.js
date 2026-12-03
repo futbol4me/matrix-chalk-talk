@@ -35,7 +35,10 @@
  *   A LaTeX typo does not break the page; it shows up in red so you can fix it.
  *
  * OTHER TIPS
- *   - Leave url as '' if you have not made the graph yet; the button then says the link is missing.
+ *   - LOCAL vs DESMOS SERVER: set `localGraph: 'name'` (matching src/graphs/<name>.json)
+ *     and leave `url: ''` to load from disk. To swap to Desmos's server later, just paste
+ *     the saved Desmos link into `url` (non-empty `url` always takes priority over `localGraph`).
+ *   - Leave both `url: ''` and no `localGraph` if you have not made the graph yet.
  *   - tab says which tab the button belongs on. 'scaling' is the Scaling tab.
  *   - button, tab and url go inside 'single quotes', and each block ends with },
  */
@@ -43,15 +46,32 @@ const DESMOS_GRAPHS = [
   {
     tab: 'scaling',
     button: 'Scaling you know',
-    message: String.raw`**Scaling as you know it:**
-$f(x) \to 2f(x)$ or $f(x/2)$.`,
-    url: 'https://www.desmos.com/calculator/tzjabnceqh',
+    message: String.raw`Drag the red dot.`,
+    beat1AfterDragMessage: String.raw`That was **horizontal scaling**.
+
+See the dashed **unit square**? Click it.`,
+    beatMessages: [
+      String.raw`Drag the red dot.`,
+      String.raw`The "magic" square brings you back to square 1 — and moves the scene forward.
+
+Now you can scale the $x$ and $y$ axes separately. Try it.`,
+      String.raw`The purple dot can control the scaling of $x$ and $y$ at once!
+
+Try all three and notice the differences between your controls.`,
+      String.raw`Now we drop a function onto our coordinate system… I hope you remember how to scale.`,
+      String.raw`Match the dashed gold ellipse.`,
+      String.raw`It doesn't matter what the picture looks like — **you know how to scale.**`,
+    ],
+    localGraph: 'scaling-scene-driver', // used while url is ''
+    zoomIntro: { from: 120, to: 13.5, functionTo: 7.2, functionBeat: 4, aspect: 4 / 3, delayMs: 500, durationMs: 2600 }, // tiny square -> graph paper -> full grid functions
+    url: '', // paste a desmos.com/calculator/... link here to swap back to Desmos's server
   },
   {
     tab: 'scaling',
     button: 'Matrix scaling',
-    message: String.raw`**Matrix scaling:**
-$f(x) \to$ whoa! Drag the sliders to scale each axis.`,
-    url: 'https://www.desmos.com/notebook/wraukv5tzr/view',
+    message: String.raw`Remember our one-way sliders?`,
+    localGraph: 'matrix-scaling-intro', // used while url is ''
+    matrixIntro: true,
+    url: '', // paste a desmos.com link (e.g. https://www.desmos.com/notebook/wraukv5tzr/view) to use Desmos's server
   },
 ];

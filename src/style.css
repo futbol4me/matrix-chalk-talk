@@ -1420,17 +1420,61 @@ sup {
   gap: 18px;
 }
 .desmos-frame,
+.desmos-stage,
 .desmos-missing {
-  flex: 1 1 540px;
+  flex: 1 1 460px;
   width: 100%;
   max-width: var(--desmos-frame-size);
   aspect-ratio: 4 / 3; /* 4:3 layout */
   border-radius: 10px;
 }
+.desmos-stage {
+  position: relative;
+  border: 1px solid var(--line);
+  background: #fff;
+  overflow: hidden;
+}
+.desmos-api-host {
+  width: 100%;
+  height: 100%;
+}
+.desmos-formula-overlay {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 5;
+  pointer-events: none;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(2px);
+  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.desmos-formula-overlay[hidden] {
+  display: none;
+}
+.desmos-formula-overlay .formula-base {
+  font-size: 16px;
+  color: #64748b;
+}
+.desmos-formula-overlay .formula-live {
+  font-size: 21px;
+  color: #0f172a;
+}
 .desmos-frame {
   display: block;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: #fff;
+  overflow: hidden;
+}
+.desmos-stage[hidden],
+.desmos-frame[hidden],
+.desmos-missing[hidden] {
+  display: none;
 }
 .desmos-missing {
   margin: 0;
@@ -1441,17 +1485,116 @@ sup {
   border: 1.5px dashed var(--line);
   color: var(--ink2);
 }
-/* The right-hand teaching message panel: compact, readable card supporting markdown & inline LaTeX */
+/* Right-hand column: teaching message + optional zoom slider card */
+.desmos-side {
+  flex: 0 1 280px;
+  min-width: 210px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .desmos-message {
-  flex: 0 1 320px;
-  min-width: 240px;
-  max-width: 360px;
   font-size: 14.5px;
   line-height: 1.55;
   padding: 12px 16px;
   border-left: 4px solid var(--accent);
   background: var(--soft);
   border-radius: 0 8px 8px 0;
+}
+.desmos-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.desmos-replay-btn,
+.desmos-skip-btn,
+.desmos-scene-btn {
+  font-size: 12.5px;
+}
+.desmos-replay-btn[hidden],
+.desmos-skip-btn[hidden],
+.desmos-scene-btn[hidden],
+.desmos-notation[hidden],
+.desmos-wide-eq[hidden] {
+  display: none;
+}
+.desmos-wide-eq {
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--ink);
+}
+.desmos-wide-eq .wide-grid {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  justify-items: center;
+  align-items: center;
+  gap: 6px 10px;
+  overflow-x: auto;
+}
+.desmos-wide-eq .ng-sym {
+  font-size: 16px;
+}
+.desmos-wide-eq .ng-mat {
+  font-size: 16.5px;
+}
+.desmos-wide-eq .wide-next-tab {
+  text-decoration: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.desmos-wide-eq .finale-cta-text {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.desmos-notation {
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
+}
+.desmos-notation .notation-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+.desmos-notation .notation-item + .notation-item {
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+}
+.desmos-notation .notation-grid {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  justify-content: start;
+  justify-items: center;
+  align-items: center;
+  gap: 6px 6px;
+  overflow-x: auto;
+}
+.desmos-notation .ng-sym {
+  font-size: 16px;
+}
+.desmos-notation .ng-mat {
+  font-size: 15.5px;
+}
+.desmos-notation .notation-eq {
+  font-size: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
 }
 .desmos-message strong {
   color: var(--ink);

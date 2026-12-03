@@ -72,7 +72,20 @@ const SCRIPT_FILES = [
   'desmos.js',
   'main.js',
 ];
-const javascript = SCRIPT_FILES.map(readSource).join('\n');
+
+/* Any local Desmos graph states in src/graphs/*.json are baked inline for zero-server loading. */
+const graphsDir = path.join(__dirname, 'src', 'graphs');
+const localDesmosStates = {};
+if (fs.existsSync(graphsDir)) {
+  for (const file of fs.readdirSync(graphsDir).sort()) {
+    if (!file.endsWith('.json')) continue;
+    const key = file.replace(/\.json$/, '');
+    const data = JSON.parse(fs.readFileSync(path.join(graphsDir, file), 'utf8'));
+    localDesmosStates[key] = data.state || data;
+  }
+}
+const localStatesJs = `const LOCAL_DESMOS_STATES = ${safeForScriptTag(JSON.stringify(localDesmosStates))};\n`;
+const javascript = localStatesJs + SCRIPT_FILES.map(readSource).join('\n');
 
 const html = `<!DOCTYPE html>
 <html lang="en">

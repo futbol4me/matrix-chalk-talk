@@ -1,0 +1,1075 @@
+{
+  "title": "Matrix Scaling: Scene 1 (Free Basis) & Scene 2 (Ax = b)",
+  "savedAt": "2026-12-02T22:20:00.000Z",
+  "state": {
+    "version": 11,
+    "graph": {
+      "viewport": {
+        "xmin": -7.2,
+        "ymin": -5.4,
+        "xmax": 7.2,
+        "ymax": 5.4
+      },
+      "showGrid": false,
+      "showXAxis": true,
+      "showYAxis": true
+    },
+    "expressions": {
+      "list": [
+        {
+          "type": "expression",
+          "id": "mat-step",
+          "color": "#2563eb",
+          "latex": "m_{step}=1",
+          "hidden": true,
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "1",
+            "max": "4",
+            "step": "1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "mat-ux",
+          "color": "#dc2626",
+          "latex": "u_{x}=1",
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "-5",
+            "max": "5",
+            "step": "0.1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "mat-uy",
+          "color": "#dc2626",
+          "latex": "u_{y}=0",
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "-5",
+            "max": "5",
+            "step": "0.1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "mat-vx",
+          "color": "#16a34a",
+          "latex": "v_{x}=0",
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "-5",
+            "max": "5",
+            "step": "0.1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "mat-vy",
+          "color": "#16a34a",
+          "latex": "v_{y}=1",
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "-5",
+            "max": "5",
+            "step": "0.1"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "mat-mpic",
+          "color": "#64748b",
+          "latex": "m_{pic}=0",
+          "hidden": true,
+          "slider": {
+            "hardMin": true,
+            "hardMax": true,
+            "min": "0",
+            "max": "1",
+            "step": "0.02"
+          }
+        },
+        {
+          "type": "expression",
+          "id": "mat-next",
+          "color": "#64748b",
+          "latex": "N_{ext}=m_{step}\\to\\operatorname{mod}\\left(m_{step},4\\right)+1,u_{x}\\to1,u_{y}\\to0,v_{x}\\to0,v_{y}\\to1"
+        },
+        {
+          "type": "folder",
+          "id": "mat-f-map",
+          "title": "Linear Map T(p), Gates & Colors",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-O",
+          "folderId": "mat-f-map",
+          "color": "#0f172a",
+          "latex": "O=\\left(0,0\\right)",
+          "hidden": true,
+          "dragMode": "NONE"
+        },
+        {
+          "type": "expression",
+          "id": "mat-det",
+          "folderId": "mat-f-map",
+          "color": "#0f172a",
+          "latex": "d_{et}=u_{x}v_{y}-u_{y}v_{x}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-moved",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{oved}=\\left\\{\\left|u_{x}-1\\right|+\\left|u_{y}\\right|+\\left|v_{x}\\right|+\\left|v_{y}-1\\right|>0.04:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-s1",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{1}=\\left\\{m_{step}=1:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-s2",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{2}=\\left\\{m_{step}=2:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{3}=\\left\\{m_{step}=3:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-s4",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{4}=\\left\\{m_{step}=4:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-s123",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{123}=\\left\\{m_{step}\\le3:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-s12",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{12}=\\left\\{m_{step}\\le2:1,0\\right\\}",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-col",
+          "folderId": "mat-f-map",
+          "color": "#64748b",
+          "latex": "m_{col}=\\operatorname{min}\\left(1,m_{1}+\\left(m_{2}+m_{3}\\right)\\cdot m_{oved}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-T",
+          "folderId": "mat-f-map",
+          "color": "#0f172a",
+          "latex": "T\\left(p\\right)=\\left(p.x\\cdot u_{x}+p.y\\cdot v_{x},p.x\\cdot u_{y}+p.y\\cdot v_{y}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-cgrid",
+          "folderId": "mat-f-map",
+          "color": "#2563eb",
+          "latex": "C_{grid}=\\operatorname{rgb}\\left(\\left\\{\\left|d_{et}\\right|<0.05:217,d_{et}<0:225,37\\right\\},\\left\\{\\left|d_{et}\\right|<0.05:119,d_{et}<0:29,99\\right\\},\\left\\{\\left|d_{et}\\right|<0.05:6,d_{et}<0:72,235\\right\\}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "folder",
+          "id": "mat-f-grid",
+          "title": "Layer: Transformed Grid & Cell",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-G-def",
+          "folderId": "mat-f-grid",
+          "color": "#94a3b8",
+          "latex": "G\\left(t\\right)=g_{rid}\\left(t,16,1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-S-def",
+          "folderId": "mat-f-grid",
+          "color": "#2563eb",
+          "latex": "S\\left(t\\right)=T\\left(G\\left(t\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-G-plot4",
+          "folderId": "mat-f-grid",
+          "color": "#94a3b8",
+          "latex": "G\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "1",
+          "lineOpacity": "0.22m_{4}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-S-plot",
+          "folderId": "mat-f-grid",
+          "color": "#2563eb",
+          "colorLatex": "C_{grid}",
+          "latex": "S\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "1.1",
+          "lineOpacity": "0.34m_{123}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-cell-def",
+          "folderId": "mat-f-grid",
+          "color": "#2563eb",
+          "latex": "c_{ell}=\\left[O,\\left(u_{x},u_{y}\\right),\\left(u_{x}+v_{x},u_{y}+v_{y}\\right),\\left(v_{x},v_{y}\\right)\\right]",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-cell-poly",
+          "folderId": "mat-f-grid",
+          "color": "#2563eb",
+          "colorLatex": "C_{grid}",
+          "latex": "\\operatorname{polygon}\\left(c_{ell}\\right)",
+          "lines": true,
+          "lineWidth": "1.5",
+          "lineOpacity": "0.5m_{col}\\cdot m_{123}",
+          "fillOpacity": "0.12m_{col}\\cdot m_{123}"
+        },
+        {
+          "type": "folder",
+          "id": "mat-f-unit",
+          "title": "Magic Unit Square (Scene 1 -> Scene 2 -> Scene 3 -> Finale)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-unit-def",
+          "folderId": "mat-f-unit",
+          "color": "#d97706",
+          "latex": "u_{nit}=\\left[O,\\left(1,0\\right),\\left(1,1\\right),\\left(0,1\\right)\\right]",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-unit-poly",
+          "folderId": "mat-f-unit",
+          "color": "#d97706",
+          "latex": "\\operatorname{polygon}\\left(u_{nit}\\right)",
+          "lines": true,
+          "lineStyle": "DASHED",
+          "lineWidth": "2.4",
+          "lineOpacity": "0.9m_{123}",
+          "fillOpacity": "0.18m_{123}",
+          "clickableInfo": {
+            "enabled": true,
+            "latex": "N_{ext}"
+          }
+        },
+        {
+          "type": "folder",
+          "id": "mat-f-basis",
+          "title": "Layer: Basis Arrows & Free Handles",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-i0",
+          "folderId": "mat-f-basis",
+          "color": "#dc2626",
+          "latex": "I_{0}=\\left(\\left\\{m_{123}=1:1\\right\\},0\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "8m_{123}",
+          "pointOpacity": "0.55m_{123}",
+          "showLabel": true,
+          "label": "`\\hat{i}`",
+          "labelOrientation": "below",
+          "labelSize": "0.75"
+        },
+        {
+          "type": "expression",
+          "id": "mat-j0",
+          "folderId": "mat-f-basis",
+          "color": "#16a34a",
+          "latex": "J_{0}=\\left(\\left\\{m_{123}=1:0\\right\\},1\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "8m_{123}",
+          "pointOpacity": "0.55m_{123}",
+          "showLabel": true,
+          "label": "`\\hat{j}`",
+          "labelOrientation": "left",
+          "labelSize": "0.75"
+        },
+        {
+          "type": "expression",
+          "id": "mat-vu-def",
+          "folderId": "mat-f-basis",
+          "color": "#dc2626",
+          "latex": "v_{u}\\left(t\\right)=s_{eg}\\left(t,O,\\left(u_{x},u_{y}\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-vu-plot",
+          "folderId": "mat-f-basis",
+          "color": "#dc2626",
+          "latex": "v_{u}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "3.5",
+          "lineOpacity": "0.95m_{1}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-vv-def",
+          "folderId": "mat-f-basis",
+          "color": "#16a34a",
+          "latex": "v_{v}\\left(t\\right)=s_{eg}\\left(t,O,\\left(v_{x},v_{y}\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-vv-plot",
+          "folderId": "mat-f-basis",
+          "color": "#16a34a",
+          "latex": "v_{v}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "3.5",
+          "lineOpacity": "0.95m_{1}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-uxr",
+          "folderId": "mat-f-basis",
+          "color": "#dc2626",
+          "latex": "u_{xr}=\\operatorname{round}\\left(u_{x},1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-uyr",
+          "folderId": "mat-f-basis",
+          "color": "#dc2626",
+          "latex": "u_{yr}=\\operatorname{round}\\left(u_{y},1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-vxr",
+          "folderId": "mat-f-basis",
+          "color": "#16a34a",
+          "latex": "v_{xr}=\\operatorname{round}\\left(v_{x},1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-vyr",
+          "folderId": "mat-f-basis",
+          "color": "#16a34a",
+          "latex": "v_{yr}=\\operatorname{round}\\left(v_{y},1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-lu",
+          "folderId": "mat-f-basis",
+          "color": "#dc2626",
+          "latex": "L_{u}=\\left(\\left\\{m_{123}\\cdot\\left(\\left|u_{x}-1\\right|+\\left|u_{y}\\right|\\right)>0.04:u_{x}\\right\\},u_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "0",
+          "showLabel": true,
+          "label": "`(${u_{xr}}, ${u_{yr}})`",
+          "labelOrientation": "below_right"
+        },
+        {
+          "type": "expression",
+          "id": "mat-lv",
+          "folderId": "mat-f-basis",
+          "color": "#16a34a",
+          "latex": "L_{v}=\\left(\\left\\{m_{123}\\cdot\\left(\\left|v_{x}\\right|+\\left|v_{y}-1\\right|\\right)>0.04:v_{x}\\right\\},v_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "0",
+          "showLabel": true,
+          "label": "`(${v_{xr}}, ${v_{yr}})`",
+          "labelOrientation": "above_left"
+        },
+        {
+          "type": "expression",
+          "id": "mat-hu",
+          "folderId": "mat-f-basis",
+          "color": "#dc2626",
+          "latex": "h_{u}=\\left(u_{x},u_{y}\\right)",
+          "dragMode": "XY",
+          "pointSize": "13m_{123}",
+          "pointOpacity": "m_{123}",
+          "showLabel": false
+        },
+        {
+          "type": "expression",
+          "id": "mat-hv",
+          "folderId": "mat-f-basis",
+          "color": "#16a34a",
+          "latex": "h_{v}=\\left(v_{x},v_{y}\\right)",
+          "dragMode": "XY",
+          "pointSize": "13m_{123}",
+          "pointOpacity": "m_{123}",
+          "showLabel": false
+        },
+        {
+          "type": "folder",
+          "id": "mat-f-pics",
+          "title": "Layer: Two Clean Shapes (Star & Parabola) + x1/x2 -> b1/b2",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-star0-def",
+          "folderId": "mat-f-pics",
+          "color": "#64748b",
+          "latex": "S_{tar0}=\\left[\\left(3,-1\\right),\\left(2.78,-1.59\\right),\\left(2.14,-1.62\\right),\\left(2.64,-2.02\\right),\\left(2.47,-2.63\\right),\\left(3,-2.28\\right),\\left(3.53,-2.63\\right),\\left(3.36,-2.02\\right),\\left(3.86,-1.62\\right),\\left(3.22,-1.59\\right)\\right]",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-star0-poly",
+          "folderId": "mat-f-pics",
+          "color": "#64748b",
+          "latex": "\\operatorname{polygon}\\left(S_{tar0}\\right)",
+          "lines": true,
+          "lineStyle": "DASHED",
+          "lineWidth": "1.6",
+          "lineOpacity": "0.5m_{pic}\\cdot m_{12}",
+          "fillOpacity": "0.08m_{pic}\\cdot m_{12}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-stars-def",
+          "folderId": "mat-f-pics",
+          "color": "#d97706",
+          "latex": "S_{tars}=\\left(S_{tar0}.x\\cdot u_{x}+S_{tar0}.y\\cdot v_{x},S_{tar0}.x\\cdot u_{y}+S_{tar0}.y\\cdot v_{y}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-stars-poly",
+          "folderId": "mat-f-pics",
+          "color": "#d97706",
+          "latex": "\\operatorname{polygon}\\left(S_{tars}\\right)",
+          "lines": true,
+          "lineWidth": "2.4",
+          "lineOpacity": "0.95m_{pic}\\cdot m_{col}\\cdot m_{12}",
+          "fillOpacity": "0.22m_{pic}\\cdot m_{col}\\cdot m_{12}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-arc0-def",
+          "folderId": "mat-f-pics",
+          "color": "#c026d3",
+          "latex": "F_{arc}\\left(t\\right)=\\left(t,0.35\\left(t+3\\right)^{2}+2\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-arc0-plot",
+          "folderId": "mat-f-pics",
+          "color": "#64748b",
+          "latex": "F_{arc}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-12",
+            "max": "6"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.7",
+          "lineOpacity": "0.5m_{pic}\\cdot m_{12}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-arcs-def",
+          "folderId": "mat-f-pics",
+          "color": "#c026d3",
+          "latex": "F_{arcs}\\left(t\\right)=T\\left(F_{arc}\\left(t\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-arcs-plot",
+          "folderId": "mat-f-pics",
+          "color": "#c026d3",
+          "latex": "F_{arcs}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-12",
+            "max": "6"
+          },
+          "lineWidth": "2.8",
+          "lineOpacity": "0.95m_{pic}\\cdot m_{col}\\cdot m_{12}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-b1x",
+          "folderId": "mat-f-pics",
+          "color": "#d97706",
+          "latex": "b_{1x}=\\operatorname{round}\\left(3\\operatorname{round}\\left(u_{x},1\\right)-\\operatorname{round}\\left(v_{x},1\\right),1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-b1y",
+          "folderId": "mat-f-pics",
+          "color": "#d97706",
+          "latex": "b_{1y}=\\operatorname{round}\\left(3\\operatorname{round}\\left(u_{y},1\\right)-\\operatorname{round}\\left(v_{y},1\\right),1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-b2x",
+          "folderId": "mat-f-pics",
+          "color": "#c026d3",
+          "latex": "b_{2x}=\\operatorname{round}\\left(-3\\operatorname{round}\\left(u_{x},1\\right)+2\\operatorname{round}\\left(v_{x},1\\right),1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-b2y",
+          "folderId": "mat-f-pics",
+          "color": "#c026d3",
+          "latex": "b_{2y}=\\operatorname{round}\\left(-3\\operatorname{round}\\left(u_{y},1\\right)+2\\operatorname{round}\\left(v_{y},1\\right),1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-x1-pt",
+          "folderId": "mat-f-pics",
+          "color": "#1d4ed8",
+          "latex": "x_{1}=\\left(\\left\\{m_{2}=1:3\\right\\},-1\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "11m_{2}",
+          "pointOpacity": "0.95m_{2}",
+          "showLabel": true,
+          "label": "`\\vec{x}_1 = (3, -1)`",
+          "labelOrientation": "above_right"
+        },
+        {
+          "type": "expression",
+          "id": "mat-b1-pt",
+          "folderId": "mat-f-pics",
+          "color": "#d97706",
+          "latex": "b_{1}=\\left(\\left\\{m_{2}\\cdot m_{oved}=1:3u_{x}-v_{x}\\right\\},3u_{y}-v_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "11m_{2}\\cdot m_{oved}",
+          "pointOpacity": "0.95m_{2}\\cdot m_{oved}",
+          "showLabel": true,
+          "label": "`\\vec{b}_1 = (${b_{1x}}, ${b_{1y}})`",
+          "labelOrientation": "below_right"
+        },
+        {
+          "type": "expression",
+          "id": "mat-x2-pt",
+          "folderId": "mat-f-pics",
+          "color": "#7c3aed",
+          "latex": "x_{2}=\\left(\\left\\{m_{2}=1:-3\\right\\},2\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "11m_{2}",
+          "pointOpacity": "0.95m_{2}",
+          "showLabel": true,
+          "label": "`\\vec{x}_2 = (-3, 2)`",
+          "labelOrientation": "below_left"
+        },
+        {
+          "type": "expression",
+          "id": "mat-b2-pt",
+          "folderId": "mat-f-pics",
+          "color": "#c026d3",
+          "latex": "b_{2}=\\left(\\left\\{m_{2}\\cdot m_{oved}=1:-3u_{x}+2v_{x}\\right\\},-3u_{y}+2v_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "11m_{2}\\cdot m_{oved}",
+          "pointOpacity": "0.95m_{2}\\cdot m_{oved}",
+          "showLabel": true,
+          "label": "`\\vec{b}_2 = (${b_{2x}}, ${b_{2y}})`",
+          "labelOrientation": "above_right"
+        },
+        {
+          "type": "folder",
+          "id": "mat-f-scene3",
+          "title": "Scene 3: A_2x2 * X_2x5 = B_2x5 (Single Parabola, 5 Points)",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-p3-def",
+          "folderId": "mat-f-scene3",
+          "color": "#4f46e5",
+          "latex": "F_{p3}\\left(t\\right)=\\left(t,0.25\\left(t-1\\right)^{2}-1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-p3-ref",
+          "folderId": "mat-f-scene3",
+          "color": "#64748b",
+          "latex": "F_{p3}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-8",
+            "max": "10"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.7",
+          "lineOpacity": "0.55m_{3}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-p3s-def",
+          "folderId": "mat-f-scene3",
+          "color": "#4f46e5",
+          "latex": "F_{p3s}\\left(t\\right)=T\\left(F_{p3}\\left(t\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-p3s-plot",
+          "folderId": "mat-f-scene3",
+          "color": "#4f46e5",
+          "latex": "F_{p3s}\\left(t\\right)",
+          "parametricDomain": {
+            "min": "-8",
+            "max": "10"
+          },
+          "lineWidth": "2.8",
+          "lineOpacity": "0.95m_{3}\\cdot m_{oved}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-x1",
+          "folderId": "mat-f-scene3",
+          "color": "#2563eb",
+          "latex": "P_{31}=\\left(\\left\\{m_{3}=1:-3\\right\\},3\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "11m_{3}",
+          "pointOpacity": "0.95m_{3}",
+          "showLabel": true,
+          "label": "`\\vec{x}_1`",
+          "labelOrientation": "left"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-x2",
+          "folderId": "mat-f-scene3",
+          "color": "#7c3aed",
+          "latex": "P_{32}=\\left(\\left\\{m_{3}=1:-2.2\\right\\},1.56\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "11m_{3}",
+          "pointOpacity": "0.95m_{3}",
+          "showLabel": true,
+          "label": "`\\vec{x}_2`",
+          "labelOrientation": "left"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-x3",
+          "folderId": "mat-f-scene3",
+          "color": "#d97706",
+          "latex": "P_{33}=\\left(\\left\\{m_{3}=1:-1.4\\right\\},0.44\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "11m_{3}",
+          "pointOpacity": "0.95m_{3}",
+          "showLabel": true,
+          "label": "`\\vec{x}_3`",
+          "labelOrientation": "below_left"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-xf1",
+          "folderId": "mat-f-scene3",
+          "color": "#64748b",
+          "latex": "F_{p3}\\left(-0.6\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "9m_{3}",
+          "pointOpacity": "0.6m_{3}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-xf2",
+          "folderId": "mat-f-scene3",
+          "color": "#64748b",
+          "latex": "F_{p3}\\left(0.2\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "8m_{3}",
+          "pointOpacity": "0.4m_{3}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-xf3",
+          "folderId": "mat-f-scene3",
+          "color": "#64748b",
+          "latex": "F_{p3}\\left(1.0\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "7m_{3}",
+          "pointOpacity": "0.24m_{3}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-xf4",
+          "folderId": "mat-f-scene3",
+          "color": "#64748b",
+          "latex": "F_{p3}\\left(1.8\\right)",
+          "dragMode": "NONE",
+          "pointStyle": "OPEN",
+          "pointSize": "6m_{3}",
+          "pointOpacity": "0.13m_{3}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-b1",
+          "folderId": "mat-f-scene3",
+          "color": "#2563eb",
+          "latex": "Q_{31}=\\left(\\left\\{m_{3}\\cdot m_{oved}=1:-3u_{x}+3v_{x}\\right\\},-3u_{y}+3v_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "11m_{3}\\cdot m_{oved}",
+          "pointOpacity": "0.95m_{3}\\cdot m_{oved}",
+          "showLabel": true,
+          "label": "`\\vec{b}_1`",
+          "labelOrientation": "right"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-b2",
+          "folderId": "mat-f-scene3",
+          "color": "#7c3aed",
+          "latex": "Q_{32}=\\left(\\left\\{m_{3}\\cdot m_{oved}=1:-2.2u_{x}+1.56v_{x}\\right\\},-2.2u_{y}+1.56v_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "11m_{3}\\cdot m_{oved}",
+          "pointOpacity": "0.95m_{3}\\cdot m_{oved}",
+          "showLabel": true,
+          "label": "`\\vec{b}_2`",
+          "labelOrientation": "right"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-b3",
+          "folderId": "mat-f-scene3",
+          "color": "#d97706",
+          "latex": "Q_{33}=\\left(\\left\\{m_{3}\\cdot m_{oved}=1:-1.4u_{x}+0.44v_{x}\\right\\},-1.4u_{y}+0.44v_{y}\\right)",
+          "dragMode": "NONE",
+          "pointSize": "11m_{3}\\cdot m_{oved}",
+          "pointOpacity": "0.95m_{3}\\cdot m_{oved}",
+          "showLabel": true,
+          "label": "`\\vec{b}_3`",
+          "labelOrientation": "above_right"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-bf1",
+          "folderId": "mat-f-scene3",
+          "color": "#4f46e5",
+          "latex": "T\\left(F_{p3}\\left(-0.6\\right)\\right)",
+          "dragMode": "NONE",
+          "pointSize": "9m_{3}\\cdot m_{oved}",
+          "pointOpacity": "0.6m_{3}\\cdot m_{oved}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-bf2",
+          "folderId": "mat-f-scene3",
+          "color": "#4f46e5",
+          "latex": "T\\left(F_{p3}\\left(0.2\\right)\\right)",
+          "dragMode": "NONE",
+          "pointSize": "8m_{3}\\cdot m_{oved}",
+          "pointOpacity": "0.4m_{3}\\cdot m_{oved}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-bf3",
+          "folderId": "mat-f-scene3",
+          "color": "#4f46e5",
+          "latex": "T\\left(F_{p3}\\left(1.0\\right)\\right)",
+          "dragMode": "NONE",
+          "pointSize": "7m_{3}\\cdot m_{oved}",
+          "pointOpacity": "0.24m_{3}\\cdot m_{oved}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-s3-bf4",
+          "folderId": "mat-f-scene3",
+          "color": "#4f46e5",
+          "latex": "T\\left(F_{p3}\\left(1.8\\right)\\right)",
+          "dragMode": "NONE",
+          "pointSize": "6m_{3}\\cdot m_{oved}",
+          "pointOpacity": "0.13m_{3}\\cdot m_{oved}"
+        },
+        {
+          "type": "folder",
+          "id": "mat-f-scene4",
+          "title": "Scene 4: 3Blue1Brown 3D Star Flight Finale",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-fx",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "f_{x}=-4",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-fy",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "f_{y}=2.2",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-tr",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "f_{tr}=0",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-t1x",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "t_{1x}=-4",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-t1y",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "t_{1y}=2.2",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-t2x",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "t_{2x}=-4",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-t2y",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "t_{2y}=2.2",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-t3x",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "t_{3x}=-4",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-t3y",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "t_{3y}=2.2",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-track1",
+          "folderId": "mat-f-scene4",
+          "color": "#6366f1",
+          "latex": "\\left(t,0.22\\left(t-0.5\\right)^{2}-2.1\\right)",
+          "parametricDomain": {
+            "min": "-6.2",
+            "max": "6.5"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.8",
+          "lineOpacity": "0.35m_{4}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-track2",
+          "folderId": "mat-f-scene4",
+          "color": "#0284c7",
+          "latex": "\\left(t,1.15\\sin\\left(0.65t\\right)+0.6\\right)",
+          "parametricDomain": {
+            "min": "-6.8",
+            "max": "6.8"
+          },
+          "lineStyle": "DASHED",
+          "lineWidth": "1.6",
+          "lineOpacity": "0.28m_{4}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-cstar",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "C_{star}=\\operatorname{rgb}\\left(\\left\\{d_{et}<0:139,234\\right\\},\\left\\{d_{et}<0:92,138\\right\\},\\left\\{d_{et}<0:246,12\\right\\}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-s0",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "S_{0}=\\left[\\left(0,1\\right),\\left(-0.25,0.34\\right),\\left(-0.95,0.31\\right),\\left(-0.4,-0.13\\right),\\left(-0.59,-0.81\\right),\\left(0,-0.42\\right),\\left(0.59,-0.81\\right),\\left(0.4,-0.13\\right),\\left(0.95,0.31\\right),\\left(0.25,0.34\\right)\\right]",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-s4",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "latex": "S_{4}=\\left(S_{0}.x\\cdot u_{x}+S_{0}.y\\cdot v_{x}+f_{x},S_{0}.x\\cdot u_{y}+S_{0}.y\\cdot v_{y}+f_{y}\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-shadow",
+          "folderId": "mat-f-scene4",
+          "color": "#334155",
+          "latex": "\\left(f_{x}+0.75\\cos\\left(2h_{alf}t\\right),f_{y}-1.35+0.18\\sin\\left(2h_{alf}t\\right)\\right)",
+          "parametricDomain": {
+            "min": "0",
+            "max": "1"
+          },
+          "lineWidth": "1.2",
+          "lineOpacity": "0.18m_{4}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-e3",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "colorLatex": "C_{star}",
+          "latex": "\\operatorname{polygon}\\left(0.45\\left(S_{4}-\\left(f_{x},f_{y}\\right)\\right)+\\left(t_{3x},t_{3y}\\right)\\right)",
+          "lines": true,
+          "lineWidth": "1.2",
+          "lineOpacity": "0.22m_{4}\\cdot f_{tr}",
+          "fillOpacity": "0.08m_{4}\\cdot f_{tr}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-e2",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "colorLatex": "C_{star}",
+          "latex": "\\operatorname{polygon}\\left(0.65\\left(S_{4}-\\left(f_{x},f_{y}\\right)\\right)+\\left(t_{2x},t_{2y}\\right)\\right)",
+          "lines": true,
+          "lineWidth": "1.6",
+          "lineOpacity": "0.38m_{4}\\cdot f_{tr}",
+          "fillOpacity": "0.14m_{4}\\cdot f_{tr}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-e1",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "colorLatex": "C_{star}",
+          "latex": "\\operatorname{polygon}\\left(0.82\\left(S_{4}-\\left(f_{x},f_{y}\\right)\\right)+\\left(t_{1x},t_{1y}\\right)\\right)",
+          "lines": true,
+          "lineWidth": "2.0",
+          "lineOpacity": "0.55m_{4}\\cdot f_{tr}",
+          "fillOpacity": "0.2m_{4}\\cdot f_{tr}"
+        },
+        {
+          "type": "expression",
+          "id": "mat-f-star-poly",
+          "folderId": "mat-f-scene4",
+          "color": "#d97706",
+          "colorLatex": "C_{star}",
+          "latex": "\\operatorname{polygon}\\left(S_{4}\\right)",
+          "lines": true,
+          "lineWidth": "2.8",
+          "lineOpacity": "0.98m_{4}",
+          "fillOpacity": "0.42m_{4}"
+        },
+        {
+          "type": "folder",
+          "id": "copilot-plumbing",
+          "title": "Copilot",
+          "collapsed": true
+        },
+        {
+          "type": "expression",
+          "id": "copilot-plumb-half",
+          "folderId": "copilot-plumbing",
+          "color": "#c74440",
+          "latex": "h_{alf}=\\arccos\\left(-1\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "copilot-plumb-grid",
+          "folderId": "copilot-plumbing",
+          "color": "#388c46",
+          "latex": "g_{rid}\\left(t,n,s\\right)=\\operatorname{join}\\left(\\left(s\\cdot\\left[-\\operatorname{floor}\\left(\\frac{n}{s}\\right)...\\operatorname{floor}\\left(\\frac{n}{s}\\right)\\right],n\\left(2t-1\\right)\\right),\\left(n\\left(2t-1\\right),s\\cdot\\left[-\\operatorname{floor}\\left(\\frac{n}{s}\\right)...\\operatorname{floor}\\left(\\frac{n}{s}\\right)\\right]\\right)\\right)",
+          "hidden": true
+        },
+        {
+          "type": "expression",
+          "id": "copilot-plumb-seg",
+          "folderId": "copilot-plumbing",
+          "color": "#6042a6",
+          "latex": "s_{eg}\\left(t,A,B\\right)=\\left(1-t\\right)A+tB",
+          "hidden": true
+        }
+      ]
+    }
+  }
+}
