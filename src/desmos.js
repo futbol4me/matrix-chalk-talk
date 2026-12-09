@@ -740,104 +740,190 @@ function renderMessage(text) {
 }
 
 /* Build the buttons, message area and frame for every Desmos box on the page. Runs once at start-up. */
-function initDesmosGraphs() {
-  $$('[data-desmos-tab]').forEach((box) => {
-    const tabName = box.dataset.desmosTab;
-    const buttons = graphsForTab(tabName)
-      .map((graph, index) => `<button type="button" data-graph="${index}">${graph.button}</button>`)
-      .join('');
-    box.innerHTML =
-      `<div class="segmented desmos-buttons" role="group" aria-label="Choose a graph">${buttons}</div>` +
-      '<div class="desmos-view">' +
-      '<div class="desmos-stage" hidden>' +
-      '<div class="desmos-api-host"></div>' +
-      '<div class="desmos-formula-overlay" hidden></div>' +
-      '</div>' +
-      '<iframe class="desmos-frame" allowfullscreen></iframe>' +
-      '<div class="desmos-notebook-card" hidden></div>' +
-      '<p class="desmos-missing" hidden>No Desmos link yet for this button. Paste one into src/desmos-graphs.js.</p>' +
-      '<div class="desmos-side">' +
-      '<div class="desmos-message"></div>' +
-      '<div class="desmos-side-actions">' +
-      '<button type="button" class="btn desmos-replay-btn" title="Restart from the beginning" hidden>↺ Start over</button>' +
-      '<button type="button" class="btn desmos-skip-btn" title="Skip intro animation and explore now" hidden>Explore now →</button>' +
-      '<button type="button" class="btn desmos-scene-btn" title="Toggle between Scene 1 and Scene 2 (Ax = b)" hidden>Scene 2: Ax = b →</button>' +
-      '</div>' +
-      '<div class="desmos-notation" hidden></div>' +
-      '</div>' +
-      '</div>' +
-      '<div class="desmos-wide-eq" hidden></div>';
+function initOneDesmosBox(box) {
+  const tabName = box.dataset.desmosTab;
+  const graphs = graphsForTab(tabName);
+  const allNotebookCards = graphs.length > 0 && graphs.every((g) => g.notebookCard);
 
-    /*
-     * TRICK: one click listener on the whole box handles every button, even
-     * buttons added later. `closest` finds the button that was clicked (or
-     * contains what was clicked), and data-graph says which one it is.
-     */
+  if (allNotebookCards) {
+    const legacyTabName = `${tabName}-legacy`;
+    const hasLegacy = graphsForTab(legacyTabName).length > 0;
+    const cardsHtml = graphs
+      .map((g, idx) => {
+        const hasUrl = (g.url || '').trim() !== '';
+        const href = hasUrl ? embedAddress(g.url) : '';
+        const stepsHtml = (g.steps || []).map((s) => `<li>${s}</li>`).join('');
+        const actionsHtml = hasUrl
+          ? `<a class="btn primary nb-launch-link" data-nb-index="${idx}" href="${href}">${g.ctaLabel || 'Open Notebook →'}</a>` +
+            `<a class="btn nb-launch-link" data-nb-index="${idx}" href="${href}" target="_blank" rel="noopener">New tab ↗</a>`
+          : `<span class="nb-card-pending">Save in Desmos Notebook &amp; paste link into src/desmos-graphs.js</span>`;
+        return (
+          `<article class="desmos-notebook-card">` +
+          `<div class="nb-card-badge">${g.badge || `Notebook ${idx + 1}`}</div>` +
+          `<h3 class="nb-card-title">${g.title || g.button}</h3>` +
+          `<p class="nb-card-summary">${g.summary || ''}</p>` +
+          (stepsHtml ? `<ol class="nb-card-steps">${stepsHtml}</ol>` : '') +
+          `<div class="nb-card-actions">${actionsHtml}</div>` +
+          `</article>`
+        );
+      })
+      .join('');
+
+    const legacyHtml = hasLegacy
+      ? `<details class="legacy-route-details">` +
+        `<summary class="legacy-route-summary">Legacy route · Original built-in interactive graphs (same two lessons, desktop prototype)</summary>` +
+        `<p class="legacy-route-note">Prefer to stay inside this page? These are the original embedded Desmos prototypes kept during BETA — they teach the same visual arc as the two Notebooks above.</p>` +
+        `<div class="desmos-graphs legacy-desmos-box" data-desmos-tab="${legacyTabName}"></div>` +
+        `</details>`
+      : '';
+
+    box.innerHTML =
+      `<div class="nb-route-header">` +
+      `<span class="nb-route-pill">Recommended · New BETA route</span>` +
+      `<span class="nb-route-note">Two interactive Desmos Notebooks — explore at your own pace, then return for on-paper practice.</span>` +
+      `</div>` +
+      `<div class="desmos-notebook-grid">${cardsHtml}</div>` +
+      `<div class="nb-next-banner">` +
+      `<div>` +
+      `<div class="nb-next-kicker">Step 3 · Lock in the on-paper skills</div>` +
+      `<p class="nb-next-copy">Once you have felt what a 2×2 matrix does to space, switch to the Crossroads stage and Paper Drill to build speed for exams.</p>` +
+      `</div>` +
+      `<a class="btn primary wide-next-tab" href="#multiply">Go to Matrix Multiplication →</a>` +
+      `</div>` +
+      legacyHtml;
+
     box.addEventListener('click', (event) => {
-      const button = event.target.closest('button[data-graph]');
-      if (button) showDesmosGraph(tabName, Number(button.dataset.graph));
-      // Log outbound clicks to the full-screen Desmos Notebook for the Scaling -> Multiply funnel.
       const nbLink = event.target.closest('.nb-launch-link');
       if (nbLink) {
         if (typeof trackEvent === 'function') {
           trackEvent('scaling_notebook_open', {
+            route: 'notebooks',
+            index: Number(nbLink.dataset.nbIndex || 0),
             mode: nbLink.target === '_blank' ? 'new_tab' : 'same_tab',
             url: nbLink.href,
           });
         }
         if (typeof flushTelemetry === 'function') flushTelemetry(true);
-        return;
-      }
-      // Hand the student's live 2 × 2 matrix from Scaling straight into the Multiply Crossroads tab.
-      if (event.target.closest('.wide-next-tab')) {
-        const zoomState = desmosZoomState[tabName];
-        if (zoomState && zoomState.matrixMode && typeof loadMultiplyFromScaling === 'function') {
-          event.preventDefault();
-          loadMultiplyFromScaling(zoomState.ux, zoomState.uy, zoomState.vx, zoomState.vy);
-          return;
-        }
-      }
-      if (event.target.closest('.desmos-skip-btn')) {
-        finishMatrixIntro(tabName);
-      }
-      if (event.target.closest('.desmos-scene-btn')) {
-        const zs = desmosZoomState[tabName];
-        const cur = (zs && zs.matrixStep) || 1;
-        const nextStep = cur < 4 ? cur + 1 : 1;
-        setMatrixScene(tabName, nextStep);
-      }
-      if (event.target.closest('.desmos-replay-btn')) {
-        const calc = desmosCalculators[tabName];
-        const zs = desmosZoomState[tabName];
-        if (zs && zs.matrixMode) {
-          if (zs.matrixStep === 4) playMatrixFinale(tabName);
-          else playMatrixIntro(tabName);
-          return;
-        }
-        if (zs) {
-          zs.unlocked = false;
-          zs.showBeat1AfterDrag = false;
-          zs.alg4Shown = false;
-          zs.currentStep = 1;
-          zs.sx = 1;
-          zs.sy = 1;
-        }
-        if (calc) {
-          calc.setExpression({ id: 'drv-k', latex: 'k_{step}=1' });
-          calc.setExpression({ id: 'drv-sx', latex: 's_{x}=1' });
-          calc.setExpression({ id: 'drv-sy', latex: 's_{y}=1' });
-          calc.setExpression({ id: 'drv-unlock', latex: 'u_{nlock}=0' });
-          calc.setExpression({ id: 'drv-alg4', latex: 'a_{lg4}=0' });
-        }
-        const curGraph = graphsForTab(tabName)[pressedDesmosButton[tabName] || 0];
-        if (curGraph) updateBeatMessage(tabName, curGraph, 1);
-        updateFormulaOverlay(tabName);
-        playDesmosZoomIntro(tabName);
       }
     });
 
-    // Show the first button's message now. Its graph waits until the tab is opened.
-    showDesmosGraph(tabName, 0);
+    const legacyDetails = box.querySelector('.legacy-route-details');
+    const legacyBox = box.querySelector(`[data-desmos-tab="${legacyTabName}"]`);
+    if (legacyDetails && legacyBox) {
+      initOneDesmosBox(legacyBox);
+      legacyDetails.addEventListener('toggle', () => {
+        if (legacyDetails.open) {
+          if (typeof trackEvent === 'function') {
+            trackEvent('legacy_scaling_open', { route: 'legacy' });
+          }
+          loadDesmosGraphs(legacyTabName);
+        }
+      });
+    }
+    return;
+  }
+
+  const buttons = graphs
+    .map((graph, index) => `<button type="button" data-graph="${index}">${graph.button}</button>`)
+    .join('');
+  box.innerHTML =
+    `<div class="segmented desmos-buttons" role="group" aria-label="Choose a graph">${buttons}</div>` +
+    '<div class="desmos-view">' +
+    '<div class="desmos-stage" hidden>' +
+    '<div class="desmos-api-host"></div>' +
+    '<div class="desmos-formula-overlay" hidden></div>' +
+    '</div>' +
+    '<iframe class="desmos-frame" allowfullscreen></iframe>' +
+    '<div class="desmos-notebook-card" hidden></div>' +
+    '<p class="desmos-missing" hidden>No Desmos link yet for this button. Paste one into src/desmos-graphs.js.</p>' +
+    '<div class="desmos-side">' +
+    '<div class="desmos-message"></div>' +
+    '<div class="desmos-side-actions">' +
+    '<button type="button" class="btn desmos-replay-btn" title="Restart from the beginning" hidden>↺ Start over</button>' +
+    '<button type="button" class="btn desmos-skip-btn" title="Skip intro animation and explore now" hidden>Explore now →</button>' +
+    '<button type="button" class="btn desmos-scene-btn" title="Toggle between Scene 1 and Scene 2 (Ax = b)" hidden>Scene 2: Ax = b →</button>' +
+    '</div>' +
+    '<div class="desmos-notation" hidden></div>' +
+    '</div>' +
+    '</div>' +
+    '<div class="desmos-wide-eq" hidden></div>';
+
+  /*
+   * TRICK: one click listener on the whole box handles every button, even
+   * buttons added later. `closest` finds the button that was clicked (or
+   * contains what was clicked), and data-graph says which one it is.
+   */
+  box.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-graph]');
+    if (button) showDesmosGraph(tabName, Number(button.dataset.graph));
+    // Log outbound clicks to the full-screen Desmos Notebook for the Scaling -> Multiply funnel.
+    const nbLink = event.target.closest('.nb-launch-link');
+    if (nbLink) {
+      if (typeof trackEvent === 'function') {
+        trackEvent('scaling_notebook_open', {
+          mode: nbLink.target === '_blank' ? 'new_tab' : 'same_tab',
+          url: nbLink.href,
+        });
+      }
+      if (typeof flushTelemetry === 'function') flushTelemetry(true);
+      return;
+    }
+    // Hand the student's live 2 × 2 matrix from Scaling straight into the Multiply Crossroads tab.
+    if (event.target.closest('.wide-next-tab')) {
+      const zoomState = desmosZoomState[tabName];
+      if (zoomState && zoomState.matrixMode && typeof loadMultiplyFromScaling === 'function') {
+        event.preventDefault();
+        loadMultiplyFromScaling(zoomState.ux, zoomState.uy, zoomState.vx, zoomState.vy);
+        return;
+      }
+    }
+    if (event.target.closest('.desmos-skip-btn')) {
+      finishMatrixIntro(tabName);
+    }
+    if (event.target.closest('.desmos-scene-btn')) {
+      const zs = desmosZoomState[tabName];
+      const cur = (zs && zs.matrixStep) || 1;
+      const nextStep = cur < 4 ? cur + 1 : 1;
+      setMatrixScene(tabName, nextStep);
+    }
+    if (event.target.closest('.desmos-replay-btn')) {
+      const calc = desmosCalculators[tabName];
+      const zs = desmosZoomState[tabName];
+      if (zs && zs.matrixMode) {
+        if (zs.matrixStep === 4) playMatrixFinale(tabName);
+        else playMatrixIntro(tabName);
+        return;
+      }
+      if (zs) {
+        zs.unlocked = false;
+        zs.showBeat1AfterDrag = false;
+        zs.alg4Shown = false;
+        zs.currentStep = 1;
+        zs.sx = 1;
+        zs.sy = 1;
+      }
+      if (calc) {
+        calc.setExpression({ id: 'drv-k', latex: 'k_{step}=1' });
+        calc.setExpression({ id: 'drv-sx', latex: 's_{x}=1' });
+        calc.setExpression({ id: 'drv-sy', latex: 's_{y}=1' });
+        calc.setExpression({ id: 'drv-unlock', latex: 'u_{nlock}=0' });
+        calc.setExpression({ id: 'drv-alg4', latex: 'a_{lg4}=0' });
+      }
+      const curGraph = graphsForTab(tabName)[pressedDesmosButton[tabName] || 0];
+      if (curGraph) updateBeatMessage(tabName, curGraph, 1);
+      updateFormulaOverlay(tabName);
+      playDesmosZoomIntro(tabName);
+    }
+  });
+
+  // Show the first button's message now. Its graph waits until the tab is opened.
+  showDesmosGraph(tabName, 0);
+}
+
+function initDesmosGraphs() {
+  $$('[data-desmos-tab]').forEach((box) => {
+    if (box.closest('.legacy-route-details')) return;
+    initOneDesmosBox(box);
   });
 }
 
@@ -1111,7 +1197,8 @@ function showDesmosGraph(tabName, index) {
  * keep working offline.
  */
 function loadDesmosGraphs(tabName) {
-  if (desmosTabsLoaded.has(tabName) || !graphsForTab(tabName).length) return;
+  const graphs = graphsForTab(tabName);
+  if (desmosTabsLoaded.has(tabName) || !graphs.length || graphs.every((g) => g.notebookCard)) return;
   desmosTabsLoaded.add(tabName);
   showDesmosGraph(tabName, pressedDesmosButton[tabName] || 0);
 }

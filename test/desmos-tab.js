@@ -1,62 +1,64 @@
 /*
- * desmos-tab.js — offline check of the Scaling tab (local Desmos API graphs,
- * Markdown + KaTeX teaching messages, and button switching).
- *
- * Desmos's external script is replaced by a tiny fake calculator so this test
- * runs 100% offline without needing internet access.
+ * desmos-tab.js — offline check of the Scaling tab's 2-Notebook deck (primary route)
+ * plus the collapsed Legacy built-in interactive graphs route and Step 3 -> Multiply jump.
  */
 const run = require('./run.js');
-
-const FAKE_DESMOS = `
-window.Desmos = {
-  GraphingCalculator() {
-    const calc = {
-      expressions: {},
-      state: null,
-      helpers: [],
-      setState(state) { calc.state = state; },
-      resize() {},
-      setMathBounds() {},
-      updateSettings() {},
-      setExpression(expr) { calc.expressions[expr.id] = expr.latex; },
-      setExpressions(list) { list.forEach(calc.setExpression); },
-      HelperExpression({ latex }) {
-        const helper = { latex, numericValue: 1, callbacks: [] };
-        helper.observe = (key, callback) => helper.callbacks.push(callback);
-        helper.unobserve = () => (helper.callbacks = []);
-        calc.helpers.push(helper);
-        return helper;
-      },
-    };
-    return calc;
-  },
-};`;
 
 (async () => {
   const errors = await run(
     async (page, shot) => {
-      await page.route('**desmos.com/api/**', (route) =>
-        route.fulfill({ contentType: 'text/javascript', body: FAKE_DESMOS }),
-      );
       await page.click('a[data-tab="scaling"]');
-      await page.waitForTimeout(450);
-
-      const firstGraph = await page.evaluate(() => ({
-        buttonCount: document.querySelectorAll('[data-desmos-tab="scaling"] .desmos-buttons button').length,
-        hasCalc: Boolean(desmosCalculators.scaling),
-        hasLocalState: Boolean(desmosCalculators.scaling && desmosCalculators.scaling.state),
-      }));
-      console.log('scaling loaded:', JSON.stringify(firstGraph));
-
-      // Switch to Matrix scaling (button 1) and verify Scene 3 drops "= B".
-      await page.click('[data-desmos-tab="scaling"] .desmos-buttons [data-graph="1"]');
       await page.waitForTimeout(300);
-      await page.evaluate(() => setMatrixScene('scaling', 3));
-      await page.waitForTimeout(200);
-      const scene3Text = await page.locator('[data-desmos-tab="scaling"] .desmos-message').textContent();
-      console.log('scene 3 clean (no "= B"):', !scene3Text.includes('= B'));
+
+      const deck = await page.evaluate(() => {
+        const cards = [
+          ...document.querySelectorAll(
+            '[data-desmos-tab="scaling"] .desmos-notebook-grid .desmos-notebook-card',
+          ),
+        ];
+        const primaryLinks = [
+          ...document.querySelectorAll(
+            '[data-desmos-tab="scaling"] .desmos-notebook-grid .nb-launch-link.primary',
+          ),
+        ].map((a) => a.href);
+        const nextBtn = document.querySelector(
+          '[data-desmos-tab="scaling"] .nb-next-banner a[href="#multiply"]',
+        );
+        const legacy = document.querySelector('[data-desmos-tab="scaling"] .legacy-route-details');
+        const legacyButtons = legacy
+          ? [...legacy.querySelectorAll('button[data-graph]')].map((b) => b.textContent.trim())
+          : [];
+        return {
+          cardCount: cards.length,
+          titles: cards.map((c) => c.querySelector('.nb-card-title')?.textContent?.trim()),
+          primaryLinks,
+          hasMultiplyCta: Boolean(nextBtn),
+          legacyCollapsedByDefault: Boolean(legacy && !legacy.open),
+          legacyButtons,
+        };
+      });
+      console.log('scaling 2-route deck:', JSON.stringify(deck));
+      if (deck.cardCount !== 2) throw new Error(`Expected 2 notebook cards, got ${deck.cardCount}`);
+      if (!deck.primaryLinks[0] || !deck.primaryLinks[0].includes('/notebook/qkznbhp3la/view')) {
+        throw new Error(`Expected Part 1 link to qkznbhp3la/view, got ${deck.primaryLinks[0]}`);
+      }
+      if (!deck.primaryLinks[1] || !deck.primaryLinks[1].includes('/notebook/fiveziy4mf/view')) {
+        throw new Error(`Expected Part 2 link to fiveziy4mf/view, got ${deck.primaryLinks[1]}`);
+      }
+      if (!deck.hasMultiplyCta) throw new Error('Missing Step 3 Multiply CTA button');
+      if (!deck.legacyCollapsedByDefault) throw new Error('Legacy route should be collapsed by default');
+      if (deck.legacyButtons.length !== 2) {
+        throw new Error(`Expected 2 legacy buttons, got ${deck.legacyButtons.length}`);
+      }
 
       await shot('D-desmos', false);
+
+      // Verify Step 3 button navigates straight to the Multiply Crossroads tab.
+      await page.click('[data-desmos-tab="scaling"] .nb-next-banner a[href="#multiply"]');
+      await page.waitForTimeout(250);
+      const onMultiply = await page.evaluate(() => !document.getElementById('tab-multiply').hidden);
+      console.log('Step 3 navigates to Multiply:', onMultiply);
+      if (!onMultiply) throw new Error('Step 3 button did not switch to Multiply tab');
     },
     { w: 1280, h: 900, hash: '#multiply' },
   );
