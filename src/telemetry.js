@@ -22,7 +22,8 @@
  */
 
 /* Paste your deployed Google Apps Script Web App "/exec" URL here when ready. */
-const TELEMETRY_ENDPOINT = '';
+const TELEMETRY_ENDPOINT =
+  'https://script.google.com/macros/s/AKfycbxAXzQya9E0j_RPxFCY8g_NRe-W0ajuw30gTrybM43dMbshyWDpFZE8fineFZkrj1DTLw/exec';
 
 const TELEMETRY_STORAGE_KEYS = {
   visitorId: 'mct_visitor_id',

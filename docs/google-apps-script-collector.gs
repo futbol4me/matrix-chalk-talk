@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Google Apps Script Collector for Matrix Chalk Talk (BETA)
  * ---------------------------------------------------------
