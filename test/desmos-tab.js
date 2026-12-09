@@ -39,8 +39,8 @@ const run = require('./run.js');
       });
       console.log('scaling 2-route deck:', JSON.stringify(deck));
       if (deck.cardCount !== 2) throw new Error(`Expected 2 notebook cards, got ${deck.cardCount}`);
-      if (!deck.primaryLinks[0] || !deck.primaryLinks[0].includes('/notebook/qkznbhp3la/view')) {
-        throw new Error(`Expected Part 1 link to qkznbhp3la/view, got ${deck.primaryLinks[0]}`);
+      if (!deck.primaryLinks[0] || !deck.primaryLinks[0].includes('/notebook/3sexo7vzal/view')) {
+        throw new Error(`Expected Part 1 link to 3sexo7vzal/view, got ${deck.primaryLinks[0]}`);
       }
       if (!deck.primaryLinks[1] || !deck.primaryLinks[1].includes('/notebook/fiveziy4mf/view')) {
         throw new Error(`Expected Part 2 link to fiveziy4mf/view, got ${deck.primaryLinks[1]}`);

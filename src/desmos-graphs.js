@@ -23,7 +23,7 @@ const DESMOS_GRAPHS = [
       'Connect back to Algebra 2 curves, match the ellipse, and scale everything',
     ],
     ctaLabel: 'Start Part 1: Scaling →',
-    url: 'https://www.desmos.com/notebook/qkznbhp3la/view',
+    url: 'https://www.desmos.com/notebook/3sexo7vzal/view',
   },
   {
     tab: 'scaling',
