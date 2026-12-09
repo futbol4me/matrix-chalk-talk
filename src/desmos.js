@@ -208,7 +208,7 @@ function updateFormulaOverlay(tabName) {
           `<div class="ng-mat">${eqSign}</div>` +
           `<div class="ng-mat">${bHtml}</div>` +
           `</div>` +
-          `<a class="btn wide-next-tab" href="#multiply">Multiply tab →</a>`;
+          `<a class="btn wide-next-tab" href="#multiply">Matrix Multiplication →</a>`;
         wideEq.hidden = false;
       }
     } else if (mStep === 4) {
@@ -474,7 +474,7 @@ Okay… now it's time to start **Chalk Talk: Matrix Multiply!**`,
       if (wideEq) {
         wideEq.innerHTML =
           `<span class="finale-cta-text">Ready to see how the multiplication works under the hood?</span>` +
-          `<a class="btn primary wide-next-tab" href="#multiply">Start Matrix Multiply →</a>`;
+          `<a class="btn primary wide-next-tab" href="#multiply">Go to Matrix Multiplication →</a>`;
         wideEq.hidden = false;
       }
     }
@@ -495,7 +495,10 @@ function applyMatrixSceneUI(tabName, stepNum) {
     replayBtn.textContent = s === 4 ? '↺ Replay flight' : '↺ Replay';
   }
   if (s === 1) {
-    setMatrixCardMessage(tabName, String.raw`Now it's yours. Drag the red and green dots anywhere.`);
+    setMatrixCardMessage(
+      tabName,
+      String.raw`Now it's yours. Click, hold, and drag the red and green dots anywhere.`,
+    );
     if (sceneBtn) {
       sceneBtn.hidden = false;
       sceneBtn.textContent = 'Scene 2: Ax = b →';
@@ -751,6 +754,7 @@ function initDesmosGraphs() {
       '<div class="desmos-formula-overlay" hidden></div>' +
       '</div>' +
       '<iframe class="desmos-frame" allowfullscreen></iframe>' +
+      '<div class="desmos-notebook-card" hidden></div>' +
       '<p class="desmos-missing" hidden>No Desmos link yet for this button. Paste one into src/desmos-graphs.js.</p>' +
       '<div class="desmos-side">' +
       '<div class="desmos-message"></div>' +
@@ -772,6 +776,18 @@ function initDesmosGraphs() {
     box.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-graph]');
       if (button) showDesmosGraph(tabName, Number(button.dataset.graph));
+      // Log outbound clicks to the full-screen Desmos Notebook for the Scaling -> Multiply funnel.
+      const nbLink = event.target.closest('.nb-launch-link');
+      if (nbLink) {
+        if (typeof trackEvent === 'function') {
+          trackEvent('scaling_notebook_open', {
+            mode: nbLink.target === '_blank' ? 'new_tab' : 'same_tab',
+            url: nbLink.href,
+          });
+        }
+        if (typeof flushTelemetry === 'function') flushTelemetry(true);
+        return;
+      }
       // Hand the student's live 2 × 2 matrix from Scaling straight into the Multiply Crossroads tab.
       if (event.target.closest('.wide-next-tab')) {
         const zoomState = desmosZoomState[tabName];
@@ -845,18 +861,41 @@ function showDesmosGraph(tabName, index) {
   message.hidden = !graph.message;
 
   // The graph: a non-empty url uses Desmos's server (?embed); leaving url empty falls back to localGraph JSON from disk.
+  const view = $('.desmos-view', box);
+  const side = $('.desmos-side', box);
   const stage = $('.desmos-stage', box);
   const apiHost = $('.desmos-api-host', box);
   const frame = $('.desmos-frame', box);
+  const nbCard = $('.desmos-notebook-card', box);
   const missingNote = $('.desmos-missing', box);
   const hasLink = (graph.url || '').trim() !== '';
+  const isNotebookCard = Boolean(hasLink && graph.notebookCard);
+  const isNotebookEmbed = hasLink && !isNotebookCard && graph.url.includes('/notebook/');
   const localState =
     !hasLink && graph.localGraph && typeof LOCAL_DESMOS_STATES !== 'undefined'
       ? LOCAL_DESMOS_STATES[graph.localGraph]
       : null;
 
+  if (view) view.classList.toggle('is-notebook', isNotebookEmbed || isNotebookCard);
+  if (side) side.hidden = (isNotebookEmbed || isNotebookCard) && !graph.message;
   stage.hidden = !localState;
-  frame.hidden = !hasLink;
+  frame.hidden = !hasLink || isNotebookCard;
+  if (nbCard) {
+    nbCard.hidden = !isNotebookCard;
+    if (isNotebookCard) {
+      const stepsHtml = (graph.steps || []).map((s) => `<li>${s}</li>`).join('');
+      nbCard.innerHTML =
+        `<div class="nb-card-badge">Full-screen Desmos Notebook</div>` +
+        `<h3 class="nb-card-title">${graph.title || graph.button}</h3>` +
+        `<p class="nb-card-summary">${graph.summary || ''}</p>` +
+        (stepsHtml ? `<ol class="nb-card-steps">${stepsHtml}</ol>` : '') +
+        `<div class="nb-card-actions">` +
+        `<a class="btn primary nb-launch-link" href="${embedAddress(graph.url)}">Start Scaling Notebook →</a>` +
+        `<a class="btn nb-launch-link" href="${embedAddress(graph.url)}" target="_blank" rel="noopener">Open in new tab ↗</a>` +
+        `<a class="btn wide-next-tab" href="#multiply">Skip to Matrix Multiplication →</a>` +
+        `</div>`;
+    }
+  }
   missingNote.hidden = Boolean(localState || hasLink);
 
   const replayBtn = $('.desmos-replay-btn', box);
@@ -1052,9 +1091,16 @@ function showDesmosGraph(tabName, index) {
         missingNote.hidden = false;
         missingNote.textContent = err.message || 'Could not load Desmos calculator.';
       });
-  } else if (hasLink && desmosTabsLoaded.has(tabName)) {
+  } else if (hasLink && !isNotebookCard && desmosTabsLoaded.has(tabName)) {
     frame.title = 'Desmos graph: ' + graph.button; // read out by screen readers
     frame.src = embedAddress(graph.url);
+    const wideEq = $('.desmos-wide-eq', box);
+    if (wideEq && isNotebookEmbed) {
+      wideEq.innerHTML =
+        `<a class="btn" href="${embedAddress(graph.url)}" target="_blank" rel="noopener">Open Notebook full screen ↗</a>` +
+        `<a class="btn primary wide-next-tab" href="#multiply">Go to Matrix Multiplication →</a>`;
+      wideEq.hidden = false;
+    }
   }
 }
 

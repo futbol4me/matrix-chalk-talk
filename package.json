@@ -2,7 +2,7 @@
   "name": "matrix-chalk-talk",
   "version": "1.0.0",
   "private": true,
-  "description": "Interactive linear algebra teaching page (BETA): visual Scaling intro, 3B1B Falk Crossroads Multiply + 90° Abacus + Paper Drill, and Equations row operations as matrices.",
+  "description": "Interactive linear algebra teaching tool (BETA) that inspires visual intuition behind the simplest 2x2 linear transformation, then connects it to old-school on-paper skills for assessment-driven classrooms.",
   "scripts": {
     "build": "node build.js",
     "test": "node test/desmos-tab.js && node test/multiply-crossroads.js && node test/equations-history.js",

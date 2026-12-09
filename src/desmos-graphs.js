@@ -46,21 +46,23 @@ const DESMOS_GRAPHS = [
   {
     tab: 'scaling',
     button: 'Scaling you know',
-    message: String.raw`Drag the red dot.`,
+    message: String.raw`Click and hold the **red dot**, then drag it left or right.`,
     beat1AfterDragMessage: String.raw`That was **horizontal scaling**.
 
 See the dashed **unit square**? Click it.`,
     beatMessages: [
-      String.raw`Drag the red dot.`,
+      String.raw`Click and hold the **red dot**, then drag it left or right.`,
       String.raw`The "magic" square brings you back to square 1 — and moves the scene forward.
 
-Now you can scale the $x$ and $y$ axes separately. Try it.`,
+Now you can scale the $x$ and $y$ axes separately. Click and drag either colored dot.`,
       String.raw`The purple dot can control the scaling of $x$ and $y$ at once!
 
-Try all three and notice the differences between your controls.`,
+Try dragging all three dots and notice the differences between your controls.`,
       String.raw`Now we drop a function onto our coordinate system… I hope you remember how to scale.`,
       String.raw`Match the dashed gold ellipse.`,
-      String.raw`It doesn't matter what the picture looks like — **you know how to scale.**`,
+      String.raw`It doesn't matter what the picture looks like — **you know how to scale.**
+
+Next, click **Matrix scaling** above to let both axes move freely.`,
     ],
     localGraph: 'scaling-scene-driver', // used while url is ''
     zoomIntro: {
@@ -81,5 +83,19 @@ Try all three and notice the differences between your controls.`,
     localGraph: 'matrix-scaling-intro', // used while url is ''
     matrixIntro: true,
     url: '', // paste a desmos.com link (e.g. https://www.desmos.com/notebook/wraukv5tzr/view) to use Desmos's server
+  },
+  {
+    tab: 'scaling',
+    button: 'Scaling Notebook',
+    notebookCard: true,
+    title: 'Interactive Scaling Notebook (Desmos)',
+    summary:
+      'Explore scaling full screen in Desmos Notebook — clean mobile layout, thumb-friendly Reset & Replay buttons, and zero clutter. Use the link at the bottom of the notebook to jump right back to Matrix Multiplication.',
+    steps: [
+      'Stretch left and right — drag the red basis arrow',
+      'Stretch up and down — scale both axes independently',
+      'Scale shapes & curves, then return for on-paper Matrix Multiplication',
+    ],
+    url: 'https://www.desmos.com/notebook/qkznbhp3la/view',
   },
 ];

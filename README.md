@@ -2,12 +2,18 @@
 
 **Live site:** https://futbol4me.github.io/matrix-chalk-talk/
 
-An interactive linear algebra teaching page built to **spark visual intuition first, then lock down the on-paper skills students actually need for timed exams**.
+**Matrix Chalk Talk** is an interactive linear algebra teaching tool designed to inspire a visual intuition behind the simplest $2 \times 2$ linear transformation — and then connect that intuition directly to the old-school *"how to do it"* writing skills necessary for success in today's assessment-driven education system.
 
-> **About this project:** Matrix Chalk Talk is an open **BETA** council team project led by **Coach Ed** in his rookie year as a developer (with AI coding teammates). It is written in plain, heavily commented HTML/CSS/JavaScript with zero frameworks so learners can study *both* the math and the code.
+### Why This Exists
+Visual play wakes up intuition fast — especially for a generation of students who grew up on interactive screens and rarely had someone watching how they put math on paper. Still, intuition alone doesn't pass a timed exam. Every core topic here lets you *see* and *drag* the geometry first, then hands you a chalkboard and paper-drill workflow to build real muscle memory with pencil or digital ink.
+
+### About This Project & Team
+Matrix Chalk Talk is an open **BETA** council team project led by **Coach Ed** in his rookie year as a developer, built alongside AI coding teammates **Gemini** (primary builder for the Crossroads Multiply studio, 90° Abacus, 3D stage, telemetry, and public launch) and **Claude** (early architecture, readability refactor, and Scaling foundation).
+
+It is released under the **MIT License** and written in plain, heavily commented HTML, CSS, and JavaScript — zero frameworks — so curious learners can study *both* the math and the code.
 
 ### Collaborate & Leave Comments
-This is an active **BETA** and an open invitation! Whether you're a math teacher, a student struggling through intro linear algebra, a data science learner, or a developer with ideas:
+This is an active **BETA** and an open invitation! Whether you're a math teacher, a student grinding through intro linear algebra, a data science learner, or a developer with ideas:
 - **Comments, bugs, and teaching ideas:** open a note on [GitHub Issues](https://github.com/futbol4me/matrix-chalk-talk/issues) (or click **Feedback ↗** right in the app header).
 - **Want to collaborate?** Fork the repo, experiment, or drop an issue saying what you'd like to build together — especially around Lesson 2 (vectors, linear combinations, gradual scalar dials) and live iPad digital-ink practice.
 

@@ -1,8 +1,8 @@
 # Matrix Chalk Talk — Developer & Agent Guide
 
-An open **BETA** interactive teaching page for intro linear algebra, led by Coach Ed in his rookie year as a developer. Students start from a low base and need both quick visual intuition and solid on-paper execution, so every core idea pairs an interactive visual stage with a hand-written "on paper / by hand" chalkboard.
+**Matrix Chalk Talk** *(BETA)* is an interactive linear algebra teaching tool designed to inspire a visual intuition behind the simplest $2 \times 2$ linear transformation, then connect that intuition to the old-school "how to do it" writing skills needed for today's assessment-driven classrooms. Led by **Coach Ed** in his rookie year as a developer with council teammates **Gemini** and **Claude**.
 
-The entire app ships as **one self-contained HTML file** (`dist/index.html`): inline CSS and JS, base64-embedded handwriting & KaTeX fonts, and zero runtime framework.
+Every core idea pairs an interactive visual stage with a hand-written "on paper / by hand" chalkboard. The entire app ships as **one self-contained HTML file** (`dist/index.html`): inline CSS and JS, base64-embedded handwriting & KaTeX fonts, and zero runtime framework.
 
 ## Code style (keep it this way)
 

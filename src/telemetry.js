@@ -237,9 +237,11 @@ function initTelemetry() {
   telemetryState.startedAt = Date.now();
   telemetryState.tabEnteredAt = Date.now();
 
+  const fromSource = new URLSearchParams(window.location.search).get('from') || '';
   trackEvent('session_start', {
     is_repeat_visitor: visitCount > 1,
     device: window.innerWidth < 640 ? 'mobile' : 'desktop',
+    from_source: fromSource,
   });
 
   // Periodic background flush every 12 seconds when an endpoint is configured.

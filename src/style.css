@@ -1558,6 +1558,75 @@ sup {
   background: #fff;
   overflow: hidden;
 }
+/* Full-width Desmos Notebook embed: Notebook owns its own prose, buttons, and live math */
+.desmos-view.is-notebook {
+  display: block;
+}
+.desmos-view.is-notebook .desmos-frame {
+  flex: none;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: auto;
+  height: min(82vh, 880px);
+  min-height: 620px;
+  border-radius: 12px;
+}
+.desmos-side[hidden],
+.desmos-notebook-card[hidden] {
+  display: none;
+}
+/* Clean Launch Card for full-screen Desmos Notebook (no double chrome or nested scrollbars) */
+.desmos-notebook-card {
+  max-width: 720px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nb-card-badge {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft, rgba(37, 99, 235, 0.12));
+  color: var(--accent);
+}
+.nb-card-title {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.nb-card-summary {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+.nb-card-steps {
+  margin: 2px 0 4px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.nb-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.nb-card-actions a.btn,
+.desmos-wide-eq a.btn {
+  text-decoration: none;
+}
 .desmos-stage[hidden],
 .desmos-frame[hidden],
 .desmos-missing[hidden] {
