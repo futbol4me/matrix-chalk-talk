@@ -5,7 +5,7 @@
 **Matrix Chalk Talk** is an interactive linear algebra teaching tool designed to inspire a visual intuition behind the simplest $2 \times 2$ linear transformation — and then connect that intuition directly to the old-school *"how to do it"* writing skills necessary for success in today's assessment-driven education system.
 
 ### Why This Exists
-Visual play wakes up intuition fast — especially for a generation of students who grew up on interactive screens and rarely had someone watching how they put math on paper. Still, intuition alone doesn't pass a timed exam. Every core topic here lets you *see* and *drag* the geometry first, then hands you a chalkboard and paper-drill workflow to build real muscle memory with pencil or digital ink.
+Visual play wakes up intuition fast — especially for a generation of students who grew up on interactive screens and rarely had someone watching how they put math on paper. Still, math knowledge is locked in symbolic notation and students must pass timed exams. Matrix Chalk Talk bridges **multiple learning modalities** in sequence: **drag-first Desmos Notebooks** (feeling the geometry on desktop or phone) → **animated visual-algebra stages** (Crossroads & row-op history) → **on-paper chalkboard & Paper Drill practice** to build real muscle memory with pencil or digital ink.
 
 ### About This Project & Team
 Matrix Chalk Talk is an open **BETA** council team project led by **Coach Ed** in his rookie year as a developer, built alongside AI coding teammates **Gemini** (primary builder for the Crossroads Multiply studio, 90° Abacus, 3D stage, telemetry, and public launch) and **Claude** (early architecture, readability refactor, and Scaling foundation).
@@ -21,10 +21,13 @@ This is an active **BETA** and an open invitation! Whether you're a math teacher
 
 ## What's Inside
 
-- **Scaling** *(starts here)*: two interactive Desmos scenes — **Scaling you know** (1D/2D stretching) and **Matrix scaling** (basis vectors moving shapes and curves in parallel).
+- **Scaling** *(starts here — 3-Notebook BETA route)*: three phone-friendly, full-screen Desmos Notebooks that build from intuition to $2 \times 2$ matrices, plus a collapsed **Legacy route** holding the original in-page prototypes:
+  1. **Part 1 — Vectors: Scale, Add, and Combine:** pull a vector from $(0,0)$, see copies everywhere, scale/add head-to-tail, hit targets with $a\vec{u} + b\vec{v}$, and walk along columns as a coded map.
+  2. **Part 2 — Scaling You Know:** quick refresher stretching graphs, circles, and ellipses with axis-locked handles.
+  3. **Part 3 — Turning the Paper:** cut the handles loose — watch two arrows become four numbers, bend whole curves, and fly a star in 3D.
 - **Multiply** *(3B1B Falk Crossroads Studio)*: arranges $B$ directly above $AB$ and $A$ to the left of $AB$ so Row $i$ of $A$ and Column $j$ of $B$ intersect right where entry $(i, j)$ lives. Includes four lenses on one stage (**Crossroads + Live 90° Abacus**, **Column mix**, **Row mix**, **Outer layers**), a **Flat paper ↔ 3D stage** toggle, matrices up to `5 × 5`, an **on-paper chalkboard**, and **Paper drill** exam practice (`Guide: On / Off`).
 - **Equations**: connects a system of equations to $A\vec{x} = \vec{b}$, shows row operations as left-multiplication by elementary matrices $E$, and tracks the step history $E_k \cdots E_1 = A^{-1}$.
-- **Picture** *(coming soon — greyed out during BETA)*: reserved for our Lesson 2 linear-combination & gradual-scalar-dials visual rework.
+- **Picture** *(coming soon — greyed out during BETA)*: reserved for future visual rework.
 
 ---
 
@@ -34,7 +37,7 @@ To understand how visitors use the site (session length, repeat visits, tab dwel
 
 - **Zero personal info:** no cookies, no names, no emails, no IP logging — only random anonymous IDs (`visitor_id` in `localStorage`, `session_id` in `sessionStorage`).
 - **Full user control:** click **Anonymous stats: On / Off** in the footer at any time to opt out, or click **Export session JSON** to download your own session log directly for `pandas`.
-- **Google Sheet collector:** [docs/google-apps-script-collector.gs](docs/google-apps-script-collector.gs) holds the 4-step Apps Script template for logging batches into a Google Sheet.
+- **Google Sheet collector:** [docs/google-apps-script-collector.gs](docs/google-apps-script-collector.gs) holds the `@OnlyCurrentDoc`-scoped Apps Script Web App template for logging batches into a single Google Sheet.
 
 ---
 
@@ -93,7 +96,7 @@ Every tricky concept in the codebase is tagged with a `TRICK:` comment (`grep -n
    3. Sections 5–6 (`paintMultiplyTab`, `renderInlineSpines`, `renderAbacusConveyor`): highlighting without rebuilding cells.
    4. Section 9 (`handleCellClick`, `toggleSweepAnimation`, `initMultiplyTab`): event delegation, `ResizeObserver`, and `setInterval`.
 6. **`src/equations.js`** — event-sourced step history (`systemAfterSteps`) and Gauss–Jordan `suggestNextStep`.
-7. **`src/desmos-graphs.js`** & **`src/desmos.js`** — lazy-loading Desmos graphs and Markdown/KaTeX rendering.
+7. **`src/desmos-graphs.js`** & **`src/desmos.js`** — the 3-Notebook launch deck, lazy-loading the collapsed Legacy `<details>` Desmos graphs, and Markdown/KaTeX rendering.
 8. **`src/main.js`** — hash routing (`#scaling`, `#multiply`, `#equations`), keyboard shortcuts, and boot sequence.
 9. **`src/style.css`** — CSS custom properties (tokens), light/dark themes, and 3D `preserve-3d` transforms.
 10. **`test/run.js`** & **`test/multiply-crossroads.js`** — driving Chrome offline with Playwright.

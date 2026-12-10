@@ -1,6 +1,6 @@
 /*
- * desmos-tab.js — offline check of the Scaling tab's 2-Notebook deck (primary route)
- * plus the collapsed Legacy built-in interactive graphs route and Step 3 -> Multiply jump.
+ * desmos-tab.js — offline check of the Scaling tab's 3-Notebook deck (primary route)
+ * plus the collapsed Legacy built-in interactive graphs route and Step 4 -> Multiply jump.
  */
 const run = require('./run.js');
 
@@ -56,12 +56,12 @@ const run = require('./run.js');
 
       await shot('D-desmos', false);
 
-      // Verify Step 3 button navigates straight to the Multiply Crossroads tab.
+      // Verify Step 4 button navigates straight to the Multiply Crossroads tab.
       await page.click('[data-desmos-tab="scaling"] .nb-next-banner a[href="#multiply"]');
       await page.waitForTimeout(250);
       const onMultiply = await page.evaluate(() => !document.getElementById('tab-multiply').hidden);
-      console.log('Step 3 navigates to Multiply:', onMultiply);
-      if (!onMultiply) throw new Error('Step 3 button did not switch to Multiply tab');
+      console.log('Step 4 navigates to Multiply:', onMultiply);
+      if (!onMultiply) throw new Error('Step 4 button did not switch to Multiply tab');
     },
     { w: 1280, h: 900, hash: '#multiply' },
   );

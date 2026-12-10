@@ -1575,7 +1575,12 @@ sup {
 .desmos-notebook-card[hidden] {
   display: none;
 }
-/* Two-Notebook side-by-side lesson deck (stacks cleanly on mobile) */
+/*
+ * Multi-Notebook responsive lesson deck (3-across on desktop, 1-column on phones).
+ * TRICK: `repeat(auto-fit, minmax(290px, 1fr))` lets CSS Grid fit as many
+ * >=290px cards per row as the screen allows — giving automatic desktop-to-phone
+ * reflow with zero `@media` queries.
+ */
 .nb-route-header {
   display: flex;
   flex-wrap: wrap;
@@ -1642,6 +1647,11 @@ sup {
   font-size: 14px;
   color: var(--ink);
 }
+/*
+ * TRICK: Inside a `flex-direction: column` card, `margin-top: auto` absorbs all
+ * leftover vertical space above the button row, pinning every card's Launch
+ * button to the exact same bottom baseline even when summaries differ in length.
+ */
 .nb-card-actions {
   display: flex;
   flex-wrap: wrap;

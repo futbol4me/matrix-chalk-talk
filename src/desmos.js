@@ -745,6 +745,12 @@ function initOneDesmosBox(box) {
   const graphs = graphsForTab(tabName);
   const allNotebookCards = graphs.length > 0 && graphs.every((g) => g.notebookCard);
 
+  /*
+   * Multi-Notebook Deck mode: instead of cramping Desmos Notebooks inside an
+   * iframe (which adds double scrollbars and breaks on phones), render a clean
+   * card deck linking out to full-screen Desmos `/view` pages, followed by a
+   * CTA back into Multiply and an optional collapsed `<details>` Legacy route.
+   */
   if (allNotebookCards) {
     const legacyTabName = `${tabName}-legacy`;
     const hasLegacy = graphsForTab(legacyTabName).length > 0;
@@ -792,6 +798,12 @@ function initOneDesmosBox(box) {
       `</div>` +
       legacyHtml;
 
+    /*
+     * TRICK: Same-tab navigation to an external Desmos URL immediately unloads
+     * this page, which would drop any normal `fetch()`. Calling `flushTelemetry(true)`
+     * switches to `navigator.sendBeacon()` so the browser guarantees the click
+     * event finishes sending in the background even after the page leaves.
+     */
     box.addEventListener('click', (event) => {
       const nbLink = event.target.closest('.nb-launch-link');
       if (nbLink) {
@@ -807,6 +819,12 @@ function initOneDesmosBox(box) {
       }
     });
 
+    /*
+     * TRICK: Lazy initialization via the native `<details>` `toggle` event.
+     * We wire up the nested legacy DOM container right away, but we do NOT boot
+     * the heavy Desmos JS calculator inside it until a user actually clicks
+     * "Legacy route" open — keeping initial page load instant on mobile.
+     */
     const legacyDetails = box.querySelector('.legacy-route-details');
     const legacyBox = box.querySelector(`[data-desmos-tab="${legacyTabName}"]`);
     if (legacyDetails && legacyBox) {

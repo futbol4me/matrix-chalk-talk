@@ -1,6 +1,12 @@
 /*
  * desmos-graphs.js — THE FILE TO EDIT to update the Scaling Desmos Notebooks
- * (recommended route) or the legacy built-in interactive graphs.
+ * (recommended 3-Notebook BETA route) or the collapsed Legacy built-in graphs.
+ *
+ * How this data table drives the UI (see initOneDesmosBox in src/desmos.js):
+ *   - Entries with `tab: 'scaling'` and `notebookCard: true` render as the
+ *     responsive 3-Notebook card deck that launches full-screen Desmos Notebooks.
+ *   - Entries with `tab: 'scaling-legacy'` render inside the collapsed
+ *     <details> "Legacy route" drawer and are lazy-loaded only if opened.
  *
  * To publish or swap a Notebook:
  *   1. In Desmos Notebook, click Save -> Share -> copy the /notebook/<hash>/view link.

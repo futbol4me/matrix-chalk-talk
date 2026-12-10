@@ -21,7 +21,7 @@
  *   3. Run `npm run build` and push to main.
  */
 
-/* Paste your deployed Google Apps Script Web App "/exec" URL here when ready. */
+/* Deployed Google Apps Script Web App "/exec" collector (@OnlyCurrentDoc-scoped). */
 const TELEMETRY_ENDPOINT =
   'https://script.google.com/macros/s/AKfycbxAXzQya9E0j_RPxFCY8g_NRe-W0ajuw30gTrybM43dMbshyWDpFZE8fineFZkrj1DTLw/exec';
 
