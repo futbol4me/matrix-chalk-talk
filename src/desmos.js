@@ -780,12 +780,12 @@ function initOneDesmosBox(box) {
     box.innerHTML =
       `<div class="nb-route-header">` +
       `<span class="nb-route-pill">Recommended · New BETA route</span>` +
-      `<span class="nb-route-note">Two interactive Desmos Notebooks — explore at your own pace, then return for on-paper practice.</span>` +
+      `<span class="nb-route-note">Three interactive Desmos Notebooks — explore at your own pace, then return for on-paper practice.</span>` +
       `</div>` +
       `<div class="desmos-notebook-grid">${cardsHtml}</div>` +
       `<div class="nb-next-banner">` +
       `<div>` +
-      `<div class="nb-next-kicker">Step 3 · Lock in the on-paper skills</div>` +
+      `<div class="nb-next-kicker">Step 4 · Lock in the on-paper skills</div>` +
       `<p class="nb-next-copy">Once you have felt what a 2×2 matrix does to space, switch to the Crossroads stage and Paper Drill to build speed for exams.</p>` +
       `</div>` +
       `<a class="btn primary wide-next-tab" href="#multiply">Go to Matrix Multiplication →</a>` +

@@ -8,27 +8,43 @@
  *   3. Run `npm run build` and push to main.
  */
 const DESMOS_GRAPHS = [
-  // ---------- Recommended route (BETA): Two Desmos Notebooks ----------
+  // ---------- Recommended route (BETA): Three Desmos Notebooks ----------
   {
     tab: 'scaling',
-    button: 'Part 1: Scaling',
-    badge: 'Notebook 1 of 2',
+    button: 'Part 1: Vectors',
+    badge: 'Notebook 1 of 3',
+    notebookCard: true,
+    title: 'Vectors: Scale, Add, and Combine',
+    summary:
+      'Pull a vector out of the origin, see why position is relative, explore scaling and head-to-tail addition, hit targets with au + bv, and see a 2×2 matrix as a coded map.',
+    steps: [
+      'Build a vector from (0, 0) and watch identical copies move everywhere at once',
+      'Scale, add head-to-tail (u + v = v + u), and combine any two vectors au + bv',
+      'Lock your own u and v to hit a target dot, then walk along the columns as a coded map',
+    ],
+    ctaLabel: 'Start Part 1: Vectors →',
+    url: 'https://www.desmos.com/notebook/h2iswxwt58/view',
+  },
+  {
+    tab: 'scaling',
+    button: 'Part 2: Scaling',
+    badge: 'Notebook 2 of 3',
     notebookCard: true,
     title: 'Scaling You Know',
     summary:
-      'Start with handles locked to the axes — stretch left and right, up and down, match the ellipse, and see how every shape on the grid scales together.',
+      'A quick refresher with handles locked to the axes — stretch left and right, up and down, match the ellipse, and see how every shape on the grid scales together.',
     steps: [
       'Stretch left and right — drag the red arrow',
       'Stretch up and down — scale both axes, then use one purple corner dot',
       'Connect back to Algebra 2 curves, match the ellipse, and scale everything',
     ],
-    ctaLabel: 'Start Part 1: Scaling →',
+    ctaLabel: 'Start Part 2: Scaling →',
     url: 'https://www.desmos.com/notebook/3sexo7vzal/view',
   },
   {
     tab: 'scaling',
-    button: 'Part 2: Turning the Paper',
-    badge: 'Notebook 2 of 2',
+    button: 'Part 3: Turning the Paper',
+    badge: 'Notebook 3 of 3',
     notebookCard: true,
     title: 'Turning the Paper — Cutting the Handles Loose',
     summary:
@@ -38,7 +54,7 @@ const DESMOS_GRAPHS = [
       'Watch two arrows become four numbers and follow points across the grid',
       'Drop a whole curve on the grid and watch four numbers fly a star in 3D',
     ],
-    ctaLabel: 'Start Part 2: Turning the Paper →',
+    ctaLabel: 'Start Part 3: Turning the Paper →',
     url: 'https://www.desmos.com/notebook/fiveziy4mf/view',
   },
 

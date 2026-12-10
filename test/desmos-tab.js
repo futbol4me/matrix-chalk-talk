@@ -37,15 +37,18 @@ const run = require('./run.js');
           legacyButtons,
         };
       });
-      console.log('scaling 2-route deck:', JSON.stringify(deck));
-      if (deck.cardCount !== 2) throw new Error(`Expected 2 notebook cards, got ${deck.cardCount}`);
-      if (!deck.primaryLinks[0] || !deck.primaryLinks[0].includes('/notebook/3sexo7vzal/view')) {
-        throw new Error(`Expected Part 1 link to 3sexo7vzal/view, got ${deck.primaryLinks[0]}`);
+      console.log('scaling 3-notebook deck:', JSON.stringify(deck));
+      if (deck.cardCount !== 3) throw new Error(`Expected 3 notebook cards, got ${deck.cardCount}`);
+      if (!deck.primaryLinks[0] || !deck.primaryLinks[0].includes('/notebook/h2iswxwt58/view')) {
+        throw new Error(`Expected Part 1 link to h2iswxwt58/view, got ${deck.primaryLinks[0]}`);
       }
-      if (!deck.primaryLinks[1] || !deck.primaryLinks[1].includes('/notebook/fiveziy4mf/view')) {
-        throw new Error(`Expected Part 2 link to fiveziy4mf/view, got ${deck.primaryLinks[1]}`);
+      if (!deck.primaryLinks[1] || !deck.primaryLinks[1].includes('/notebook/3sexo7vzal/view')) {
+        throw new Error(`Expected Part 2 link to 3sexo7vzal/view, got ${deck.primaryLinks[1]}`);
       }
-      if (!deck.hasMultiplyCta) throw new Error('Missing Step 3 Multiply CTA button');
+      if (!deck.primaryLinks[2] || !deck.primaryLinks[2].includes('/notebook/fiveziy4mf/view')) {
+        throw new Error(`Expected Part 3 link to fiveziy4mf/view, got ${deck.primaryLinks[2]}`);
+      }
+      if (!deck.hasMultiplyCta) throw new Error('Missing Step 4 Multiply CTA button');
       if (!deck.legacyCollapsedByDefault) throw new Error('Legacy route should be collapsed by default');
       if (deck.legacyButtons.length !== 2) {
         throw new Error(`Expected 2 legacy buttons, got ${deck.legacyButtons.length}`);
