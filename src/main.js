@@ -49,18 +49,20 @@ function showTab(name) {
 
 let hasPlayedInspirationFlyover = false;
 
-/* Fly the 2019 Desmos inspiration preview across the Scaling page and land it in its thumbnail. */
+/* Fly the 2019 Desmos inspiration preview across the Scaling page and land it on the Lesson 1 start button. */
 function playScalingInspirationFlyover() {
   const thumb = $('#scaling-inspiration');
   const thumbImg = thumb && $('img', thumb);
-  if (!thumb || !thumbImg || !thumbImg.getAttribute('src')) return;
+  const lessonBtn = $('[data-desmos-tab="scaling"] .nb-launch-link.primary[data-nb-index="0"]');
+  const target = lessonBtn || thumb;
+  if (!thumbImg || !thumbImg.getAttribute('src') || !target) return;
   hasPlayedInspirationFlyover = true;
 
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   $$('.inspiration-flyover').forEach((el) => el.remove());
-  const thumbRect = thumb.getBoundingClientRect();
-  if (!thumbRect.width) return;
+  const targetRect = target.getBoundingClientRect();
+  if (!targetRect.width) return;
 
   const startWidth = Math.min(360, Math.round(window.innerWidth * 0.78));
   const flyer = document.createElement('div');
@@ -79,15 +81,19 @@ function playScalingInspirationFlyover() {
         flyer.style.opacity = '1';
       }, 180);
       setTimeout(() => {
-        const destRect = thumb.getBoundingClientRect();
+        const destRect = target.getBoundingClientRect();
         flyer.style.left = destRect.left + 'px';
         flyer.style.top = destRect.top + 'px';
-        flyer.style.width = destRect.width + 'px';
-        flyer.style.transform = 'rotate(0deg) scale(1)';
+        flyer.style.width = Math.max(120, Math.round(destRect.width)) + 'px';
+        flyer.style.transform = 'rotate(0deg) scale(0.82)';
       }, 1550);
       setTimeout(() => {
+        target.classList.add('is-flyover-landed');
         flyer.style.opacity = '0';
-        setTimeout(() => flyer.remove(), 450);
+        setTimeout(() => {
+          flyer.remove();
+          target.classList.remove('is-flyover-landed');
+        }, 550);
       }, 2800);
     });
   });

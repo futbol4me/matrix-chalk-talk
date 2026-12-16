@@ -3545,6 +3545,12 @@ input.crossroads-cell.invalid {
   font-weight: 700;
   color: #fde047;
 }
+.nb-launch-link.is-flyover-landed {
+  box-shadow:
+    0 0 0 3px rgba(88, 196, 221, 0.75),
+    0 0 24px rgba(253, 224, 71, 0.45);
+  transition: box-shadow 300ms ease;
+}
 @media (max-width: 680px) {
   .scaling-hero-row {
     flex-direction: column;
