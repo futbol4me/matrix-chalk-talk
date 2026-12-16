@@ -7,27 +7,19 @@
 ### Why This Exists
 This is a rough **BETA** starting point—a friendly call to action to spark the dialogue. If Coach Ed (not a career educator or math pro, just an independent thinker) could pull this together, imagine how far YOU can push it. Let's iterate together!
 
-Our math education tradition has carried timeless symbolic notation since before Jane Austen, and it works—let's keep building on it, while seeing what happens if we try a slightly different angle. Students live in a world of thumbs, taps, Minecraft, Catan, and Mahjong, and everyday "non-math people" (from contractors solving 3D problems on the fly to my longtime haircutter guiding her family's finances) do real math every day. Let's meet students where they live and connect classroom math to that intuition.
+Math notation predates Jane Austen and classic problems still lean on poker, while students live in a world of thumbs, taps, Minecraft, Catan, and Mahjong—and everyday "non-math people" (contractors solving 3D problems on the fly, or my longtime haircutter guiding her family's finances) do real math daily. Let's keep building on the classic tradition while letting teachers tell *their* lessons in *their* own stories and visualizations. Matrix Chalk Talk uses the tech to make math move—bridging **drag-first Desmos Notebooks** → **animated visual-algebra stages** → **on-paper chalkboard & Paper Drill practice**.
 
-Better yet: teachers can tell *their* lessons, in *their* visualizations and *their* own stories. Matrix Chalk Talk uses the tech to make math move—bridging **drag-first Desmos Notebooks** → **animated visual-algebra stages** (Crossroads & row-op history) → **on-paper chalkboard & Paper Drill practice** for real muscle memory.
-
-This is an early glimpse of talking through an idea and watching it become a classroom tool. Built in under a month (~1 week for a draft) using repeatable automations, agentic harness engineering, and a Desmos compiler pipeline, this first lesson plan is ~80% there on the road to edge AI deployment. It also reflects Coach Ed's hands-on push into **citizen AI**—moving from static LLM prompts to agentic loops and local, open-source AI workflows owned by everyday builders.
+Built in under a month (~1 week for a draft) via repeatable automations, agentic harness engineering, and a Desmos compiler pipeline, this first lesson plan is ~80% there on the road to edge AI deployment—and reflects Coach Ed's hands-on push into **citizen AI** (agentic loops and local, open-source AI workflows owned by everyday builders).
 
 ### About This Project & Team
-Matrix Chalk Talk is a council team project led by **Coach Ed** in his rookie year as a developer, built alongside AI coding teammates **Gemini** (primary builder for the Crossroads Multiply studio, 90° Abacus, 3D stage, telemetry, and public launch), **Claude** (early architecture, readability refactor, and Scaling foundation), and **the Reef**—the team's most junior member, a small local LLM serving as a capable Desmos graph writer.
+Led by **Coach Ed** in his rookie year as a developer alongside AI teammates **Gemini** (Crossroads Multiply studio, Line dance, telemetry, public launch), **Claude** (early architecture, readability refactor, Scaling foundation), and **the Reef** (a small local LLM serving as Desmos graph writer). Released under the **MIT License** in plain, zero-framework HTML, CSS, and JavaScript.
 
-It is released under the **MIT License** and written in plain, heavily commented HTML, CSS, and JavaScript — zero frameworks — so curious learners can study *both* the math and the code.
-
-While this is independent work—recreating the wheel on our own terms from Coach Ed's [circa-2019 Desmos transformation sketch](https://www.desmos.com/calculator/t0x5spu8hg) (inspired by [this first Linear Algebra class](https://youtube.com/playlist?list=PLVzSe__TONVtPjoXxqsbRvNkitldVZY8q&si=7aMgRBvVT5LQRKXP))—we love Grant Sanderson's [3Blue1Brown](https://www.3blue1brown.com/topics/linear-algebra) videos (even without having watched the full series). Building things your own way, imperfections and all, is how real understanding sticks.
+Independent work from Coach Ed's [circa-2019 Desmos sketch](https://www.desmos.com/calculator/t0x5spu8hg) ([first Linear Algebra class](https://youtube.com/playlist?list=PLVzSe__TONVtPjoXxqsbRvNkitldVZY8q&si=7aMgRBvVT5LQRKXP))—recreating the wheel on our own terms while appreciating Grant Sanderson's [3Blue1Brown](https://www.3blue1brown.com/topics/linear-algebra) videos.
 
 #### About Coach Ed
-From **Bronx PS 108** as an immigrant kid from Korea, to a fancy boarding school and an Ivy, Ed went from early VC and a semiconductor packaging startup to two decades on Wall Street (equity research MD and hedge fund Partner), smart-kitchen tech, teaching urban public high school, and part-time tutoring at City College.
+From **Bronx PS 108** as an immigrant kid from Korea, to a fancy boarding school and an Ivy, Ed went from early VC and a semiconductor packaging startup to two decades on Wall Street (equity research MD and hedge fund Partner), smart-kitchen tech, teaching urban public high school, and part-time tutoring at City College. Two early sparks drive this: an **Apple II** that traded messy handwriting for exact **BASIC** code, and math teacher **Mike Brown** (Dan Brown's father), who taught around a round table—demanding students argue every idea out loud in words and valuing precise thinking over arithmetic slips.
 
-Two early sparks drive this project: an **Apple II** that traded messy handwriting for exact **BASIC** code, and math teacher **Mike Brown** (Dan Brown's father), who taught around a round table—demanding students argue every idea out loud in words and valuing precise thinking over arithmetic slips. Matrix Chalk Talk brings that same spirit to dynamic visual tools.
-
-Two early sparks drive this project: an **Apple II** that traded messy handwriting for exact **BASIC** code, and math teacher **Mike Brown** (Dan Brown's father), who taught around a round table—demanding students argue every idea out loud in words and valuing precise thinking over arithmetic slips. Matrix Chalk Talk brings that same spirit to dynamic visual tools.
-
-![Coach Ed wrangling symbolic soup and a flying abacus in the workshop](docs/Gemini_Generated_Image_ga5rrkga5rrkga5r.jpeg)
+<img src="docs/Gemini_Generated_Image_ga5rrkga5rrkga5r.jpeg" width="260" alt="Coach Ed wrangling symbolic soup and a flying abacus in the workshop" />
 
 ### Collaborate & Leave Comments
 Whether you're a math teacher, a student grinding through intro linear algebra, a data science learner, or a developer with ideas:
@@ -43,7 +35,7 @@ Whether you're a math teacher, a student grinding through intro linear algebra, 
   1. **Part 1 — Vectors: Scale, Add, and Combine:** pull a vector from $(0,0)$, see copies everywhere, scale/add head-to-tail, hit targets with $a\vec{u} + b\vec{v}$, and walk along columns as a coded map.
   2. **Part 2 — Scaling You Know:** quick refresher stretching graphs, circles, and ellipses with axis-locked handles.
   3. **Part 3 — Turning the Paper:** cut the handles loose — watch two arrows become four numbers, bend whole curves, and fly a star in 3D.
-- **Multiply** *(3B1B Falk Crossroads Studio)*: arranges $B$ directly above $AB$ and $A$ to the left of $AB$ so Row $i$ of $A$ and Column $j$ of $B$ intersect right where entry $(i, j)$ lives. Includes four lenses on one stage (**Crossroads + Live 90° Abacus**, **Column mix**, **Row mix**, **Outer layers**), a **Flat paper ↔ 3D stage** toggle, matrices up to `5 × 5`, an **on-paper chalkboard**, and **Paper drill** exam practice (`Guide: On / Off`).
+- **Multiply** *(Falk Crossroads Studio)*: arranges $B$ directly above $AB$ and $A$ to the left of $AB$ (with an `A·B | A·X` notation toggle), a flat `A × B = AB` → Crossroads **Unfold** intro, **Line dance** `Σ` zipper animation, four lenses (**Crossroads + 90° Abacus**, **Column mix**, **Row mix**, **Outer layers**), sizes up to `5 × 5`, chalkboard, and **Paper drill** (`Guide: On / Off`).
 - **Equations**: connects a system of equations to $A\vec{x} = \vec{b}$, shows row operations as left-multiplication by elementary matrices $E$, and tracks the step history $E_k \cdots E_1 = A^{-1}$.
 - **Picture** *(coming soon — greyed out during BETA)*: reserved for future visual rework.
 
