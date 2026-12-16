@@ -20,16 +20,14 @@ const run = require('./run.js');
       const pictureHidden = await page.locator('#tab-picture').isHidden();
       console.log('picture tab stays disabled:', pictureHidden);
 
-      // Switch to Multiply and exercise all 4 lenses + 3D + Paper drill.
+      // Switch to Multiply and exercise all 4 lenses + Paper drill.
       await page.click('.tab-link[data-tab="multiply"]');
       await page.waitForTimeout(300);
       await page.click('#mul-product .crossroads-cell[data-matrix="C"][data-row="1"][data-col="1"]');
-      await page.click('#mul-stage-mode button[data-choice="3d"]');
       await shot('M-crossroads-3d', false);
 
       await page.selectOption('#mul-preset', 'rect-5');
       await page.click('#mul-product .crossroads-cell[data-matrix="C"][data-row="1"][data-col="2"]');
-      await page.click('#mul-stage-mode button[data-choice="flat"]');
       await page.selectOption('#mul-preset', 'scaling-bridge');
       await shot('M-column-mix', false);
 

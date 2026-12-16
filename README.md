@@ -5,17 +5,28 @@
 **Matrix Chalk Talk** is an interactive linear algebra teaching tool designed to inspire a visual intuition behind the simplest $2 \times 2$ linear transformation — and then connect that intuition directly to the old-school *"how to do it"* writing skills necessary for success in today's assessment-driven education system.
 
 ### Why This Exists
-Visual play wakes up intuition fast — especially for a generation of students who grew up on interactive screens and rarely had someone watching how they put math on paper. Still, math knowledge is locked in symbolic notation and students must pass timed exams. Matrix Chalk Talk bridges **multiple learning modalities** in sequence: **drag-first Desmos Notebooks** (feeling the geometry on desktop or phone) → **animated visual-algebra stages** (Crossroads & row-op history) → **on-paper chalkboard & Paper Drill practice** to build real muscle memory with pencil or digital ink.
+This is a rough **BETA** starting point—a friendly call to action to spark the dialogue. If Coach Ed (not a career educator or math pro, just an independent thinker) could pull this together, imagine how far YOU can push it. Let's iterate together!
+
+Our math education tradition has carried timeless symbolic notation since before Jane Austen, and it works—let's keep building on it, while seeing what happens if we try a slightly different angle. Students live in a world of thumbs, taps, Minecraft, Catan, and Mahjong, and everyday "non-math people" (from contractors solving 3D problems on the fly to my longtime haircutter guiding her family's finances) do real math every day. Let's meet students where they live and connect classroom math to that intuition.
+
+Better yet: teachers can tell *their* lessons, in *their* visualizations and *their* own stories. Matrix Chalk Talk uses the tech to make math move—bridging **drag-first Desmos Notebooks** → **animated visual-algebra stages** (Crossroads & row-op history) → **on-paper chalkboard & Paper Drill practice** for real muscle memory.
+
+This is an early glimpse of talking through an idea and watching it become a classroom tool. Built in under a month (~1 week for a draft) using repeatable automations, agentic harness engineering, and a Desmos compiler pipeline, this first lesson plan is ~80% there on the road to edge AI deployment. It also reflects Coach Ed's hands-on push into **citizen AI**—moving from static LLM prompts to agentic loops and local, open-source AI workflows owned by everyday builders.
 
 ### About This Project & Team
-Matrix Chalk Talk is an open **BETA** council team project led by **Coach Ed** in his rookie year as a developer, built alongside AI coding teammates **Gemini** (primary builder for the Crossroads Multiply studio, 90° Abacus, 3D stage, telemetry, and public launch) and **Claude** (early architecture, readability refactor, and Scaling foundation).
+Matrix Chalk Talk is a council team project led by **Coach Ed** in his rookie year as a developer, built alongside AI coding teammates **Gemini** (primary builder for the Crossroads Multiply studio, 90° Abacus, 3D stage, telemetry, and public launch), **Claude** (early architecture, readability refactor, and Scaling foundation), and **the Reef**—the team's most junior member, a small local LLM serving as a capable Desmos graph writer.
 
 It is released under the **MIT License** and written in plain, heavily commented HTML, CSS, and JavaScript — zero frameworks — so curious learners can study *both* the math and the code.
 
+#### About Coach Ed
+From an immigrant kid from Korea starting out at **Bronx PS 108**, to a fancy boarding school and an Ivy, Ed went from early VC and a semiconductor packaging startup to two decades on Wall Street (equity research Managing Director and hedge fund Partner), followed by a stint in smart-kitchen consumer tech. He later stepped in to teach at an urban public high school and has most recently been spotted as a part-time math tutor at City College—still recovering from the PTSD of the high school classroom. This project kicks off an exploration of how technology can improve the experience for both teachers and students.
+
+![Coach Ed wrangling symbolic soup and a flying abacus in the workshop](docs/Gemini_Generated_Image_ga5rrkga5rrkga5r.jpeg)
+
 ### Collaborate & Leave Comments
-This is an active **BETA** and an open invitation! Whether you're a math teacher, a student grinding through intro linear algebra, a data science learner, or a developer with ideas:
+Whether you're a math teacher, a student grinding through intro linear algebra, a data science learner, or a developer with ideas:
 - **Comments, bugs, and teaching ideas:** open a note on [GitHub Issues](https://github.com/futbol4me/matrix-chalk-talk/issues) (or click **Feedback ↗** right in the app header).
-- **Want to collaborate?** Fork the repo, experiment, or drop an issue saying what you'd like to build together — especially around Lesson 2 (vectors, linear combinations, gradual scalar dials) and live iPad digital-ink practice.
+- **Want to collaborate?** Fork the repo, experiment, or drop an issue saying what you'd like to build together—especially around live iPad digital-ink practice. Until math tests go away, students still have to write clearly under time pressure, and building that physical writing fluency is half the battle.
 
 ---
 

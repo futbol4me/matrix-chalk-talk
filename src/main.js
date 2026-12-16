@@ -34,6 +34,12 @@ function showTab(name) {
   // A hidden tab has zero width, so its cells could not be sized. Size them now that it is visible.
   const productViews = { multiply: multiplyView, equations: operationView, picture: pictureView };
   if (productViews[name]) productViews[name].fit(); // the Scaling tab has no typed matrices
+  if (name === 'multiply' && typeof playCrossroadsIntro === 'function' && !multiplyTab.hasPlayedIntro) {
+    requestAnimationFrame(playCrossroadsIntro);
+  }
+  if (name === 'multiply' && typeof playCrossroadsIntro === 'function' && !multiplyTab.hasPlayedIntro) {
+    requestAnimationFrame(playCrossroadsIntro);
+  }
   loadDesmosGraphs(name); // does nothing for tabs without Desmos graphs
   if (name === 'equations') {
     systemView.fit();

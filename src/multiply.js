@@ -182,7 +182,6 @@ const multiplyTab = {
   B: null, // top matrix
   AB: null, // product A × B, recomputed whenever A or B changes
   view: 'crossroads', // 'crossroads' | 'columns' | 'rows' | 'pieces'
-  stageMode: 'flat', // 'flat' | '3d'
   display: 'numbers', // 'numbers' | 'symbols'
   focusRow: 0, // highlighted row index i (0-based)
   focusColumn: 0, // highlighted column index j (0-based)
@@ -199,6 +198,8 @@ const multiplyTab = {
   lastFlightKey: null, // remembers what the Abacus showed last, to avoid re-animating unchanged views
   sweepTimerId: null, // ID returned by setInterval() while "▶ Animate" is running, or null
   turnCounter: 0, // incremented on each 90° turn replay
+  hasPlayedIntro: false, // plays the flat A×B=AB -> Crossroads unfold once on first entry
+  introTimers: [], // pending setTimeout IDs for the unfold intro
 };
 
 let multiplyBoard; // the "on paper" chalkboard panel
@@ -274,11 +275,154 @@ function stopMultiplySweep() {
     clearInterval(multiplyTab.sweepTimerId);
     multiplyTab.sweepTimerId = null;
   }
+  if (multiplyTab.introTimers.length) cancelCrossroadsIntro();
   const playButton = $('#mul-play');
   if (playButton) {
     playButton.textContent = '▶ Animate';
     playButton.setAttribute('aria-pressed', 'false');
   }
+}
+
+/* Cancel any in-flight flat A×B=AB -> Crossroads unfold intro and lock matrices in place. */
+function cancelCrossroadsIntro() {
+  if (multiplyTab.introTimers.length) {
+    multiplyTab.introTimers.forEach((id) => clearTimeout(id));
+    multiplyTab.introTimers = [];
+  }
+  const scene = $('#mul-scene');
+  if (!scene) return;
+  scene.classList.remove('is-unfolding', 'is-lifting', 'is-locked');
+  $$('.crossroads-flat-op', scene).forEach((el) => el.remove());
+  $$('.quadrant-a, .quadrant-b, .quadrant-result', scene).forEach((el) => {
+    el.style.transition = '';
+    el.style.transform = '';
+    el.style.transformOrigin = '';
+  });
+  drawCrossroadsBeams();
+}
+
+/*
+ * Quick intro animation: start flat & horizontal (A × B = AB), lift B (x) up,
+ * pull AB (b) inward underneath B, and lock the matrices into the Crossroads grid.
+ */
+function playCrossroadsIntro() {
+  if (multiplyTab.view === 'pieces') return;
+  const viewport = $('#mul-viewport');
+  const scene = $('#mul-scene');
+  const grid = $('#mul-product');
+  if (!viewport || !scene || !grid || viewport.clientWidth === 0) return;
+
+  stopMultiplySweep();
+  cancelCrossroadsIntro();
+  multiplyTab.hasPlayedIntro = true;
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    scene.classList.add('is-locked');
+    multiplyTab.introTimers.push(setTimeout(() => scene.classList.remove('is-locked'), 480));
+    return;
+  }
+
+  const quadA = $('.quadrant-a', grid);
+  const quadB = $('.quadrant-b', grid);
+  const quadC = $('.quadrant-result', grid);
+  const wrapA = quadA && $('.crossroads-matrix-wrap', quadA);
+  const wrapB = quadB && $('.crossroads-matrix-wrap', quadB);
+  if (!quadA || !quadB || !quadC || !wrapA || !wrapB) return;
+
+  const gridRect = grid.getBoundingClientRect();
+  const aRect = quadA.getBoundingClientRect();
+  const bRect = quadB.getBoundingClientRect();
+  const cRect = quadC.getBoundingClientRect();
+  const aWrapRect = wrapA.getBoundingClientRect();
+  const bWrapRect = wrapB.getBoundingClientRect();
+  const sceneRect = scene.getBoundingClientRect();
+
+  // Horizontal spacing between A, B, and AB in the flat equation; scale slightly if needed on narrow screens.
+  const isNarrow = viewport.clientWidth < 520;
+  const opGap = isNarrow ? 22 : 34;
+  const rawTotalWidth = aRect.width + opGap + bRect.width + opGap + cRect.width;
+  const flatScale = Math.min(1, (viewport.clientWidth - 28) / rawTotalWidth);
+  const scaledGap = opGap * flatScale;
+  const scaledTotal = rawTotalWidth * flatScale;
+
+  const gridCenterX = gridRect.left + gridRect.width / 2;
+  const startLeft = gridCenterX - scaledTotal / 2;
+  const aFlatLeft = startLeft;
+  const bFlatLeft = aFlatLeft + aRect.width * flatScale + scaledGap;
+  const cFlatLeft = bFlatLeft + bRect.width * flatScale + scaledGap;
+
+  // Align B's matrix brackets vertically with A's matrix brackets on the flat baseline.
+  const bDy = aWrapRect.top + aWrapRect.height / 2 - (bWrapRect.top + bWrapRect.height / 2);
+
+  // Measure from each quadrant's top-left so scaling stays anchored cleanly.
+  const aDx = aFlatLeft - aRect.left;
+  const bDx = bFlatLeft - bRect.left;
+  const cDx = cFlatLeft - cRect.left;
+
+  [quadA, quadB, quadC].forEach((el) => {
+    el.style.transformOrigin = 'top left';
+    el.style.transition = 'none';
+  });
+  quadA.style.transform = `translate(${aDx}px, 0px) scale(${flatScale})`;
+  quadB.style.transform = `translate(${bDx}px, ${bDy}px) scale(${flatScale})`;
+  quadC.style.transform = `translate(${cDx}px, 0px) scale(${flatScale})`;
+  scene.classList.add('is-unfolding');
+
+  // Floating "×" and "=" badges in the flat equation row.
+  const rowCenterY = aWrapRect.top + aWrapRect.height / 2 - sceneRect.top;
+  const mulOp = document.createElement('span');
+  mulOp.className = 'crossroads-flat-op';
+  mulOp.textContent = '×';
+  mulOp.style.left = aFlatLeft + aRect.width * flatScale + scaledGap / 2 - sceneRect.left + 'px';
+  mulOp.style.top = rowCenterY + 'px';
+
+  const eqOp = document.createElement('span');
+  eqOp.className = 'crossroads-flat-op';
+  eqOp.textContent = '=';
+  eqOp.style.left = bFlatLeft + bRect.width * flatScale + scaledGap / 2 - sceneRect.left + 'px';
+  eqOp.style.top = rowCenterY + 'px';
+
+  scene.appendChild(mulOp);
+  scene.appendChild(eqOp);
+
+  // Force layout before enabling CSS transitions.
+  void scene.offsetWidth;
+
+  // Phase 1: Lift B (the "x") up out of the horizontal line into its top-right spot.
+  multiplyTab.introTimers.push(
+    setTimeout(() => {
+      mulOp.classList.add('is-fading');
+      eqOp.classList.add('is-fading');
+      scene.classList.add('is-lifting');
+      quadB.style.transition = 'transform 540ms cubic-bezier(0.22, 1, 0.36, 1)';
+      quadB.style.transform = 'translate(0px, 0px) scale(1)';
+    }, 620),
+  );
+
+  // Phase 2: Pull AB (the "b") inward underneath B while A settles left.
+  multiplyTab.introTimers.push(
+    setTimeout(() => {
+      scene.classList.remove('is-lifting');
+      const settleTransition = 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)';
+      quadA.style.transition = settleTransition;
+      quadC.style.transition = settleTransition;
+      quadA.style.transform = 'translate(0px, 0px) scale(1)';
+      quadC.style.transform = 'translate(0px, 0px) scale(1)';
+    }, 1160),
+  );
+
+  // Phase 3: Lock matrices in position and reveal the corner blueprint + laser beams.
+  multiplyTab.introTimers.push(
+    setTimeout(() => {
+      cancelCrossroadsIntro();
+      scene.classList.add('is-locked');
+      multiplyTab.introTimers.push(
+        setTimeout(() => {
+          scene.classList.remove('is-locked');
+        }, 480),
+      );
+    }, 1700),
+  );
 }
 
 /* Replace A and B with a chosen preset and reset focus and practice answers. */
@@ -395,9 +539,6 @@ function syncToolbarState(m, n, p) {
   $$('#mul-view button').forEach((button) =>
     button.setAttribute('aria-pressed', button.dataset.choice === tab.view),
   );
-  $$('#mul-stage-mode button').forEach((button) =>
-    button.setAttribute('aria-pressed', button.dataset.choice === tab.stageMode),
-  );
   $$('#mul-display button').forEach((button) =>
     button.setAttribute('aria-pressed', button.dataset.choice === tab.display),
   );
@@ -409,7 +550,6 @@ function syncToolbarState(m, n, p) {
 
   const scene = $('#mul-scene');
   if (scene) {
-    scene.classList.toggle('is-3d', tab.stageMode === '3d');
     scene.dataset.view = tab.view;
   }
 }
@@ -1232,7 +1372,6 @@ function renderOuterLayersDeck() {
   const usesSymbols = multiplyTab.display === 'symbols';
   const hideAnswers = multiplyTab.isPracticing && !multiplyTab.answersRevealed;
   host.hidden = false;
-  host.classList.toggle('is-3d-stack', multiplyTab.stageMode === '3d');
 
   const cardsHTML = range(n)
     .map((k) => {
@@ -1938,19 +2077,6 @@ function initMultiplyTab() {
     buildMultiplyTab(true);
   });
 
-  // Perspective switcher: Flat paper | 3D stage
-  $('#mul-stage-mode').addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    tab.stageMode = button.dataset.choice;
-    $$('#mul-stage-mode button').forEach((candidate) =>
-      candidate.setAttribute('aria-pressed', candidate.dataset.choice === tab.stageMode),
-    );
-    $('#mul-scene').classList.toggle('is-3d', tab.stageMode === '3d');
-    $('#mul-pieces').classList.toggle('is-3d-stack', tab.stageMode === '3d');
-    if (typeof trackEvent === 'function') trackEvent('multiply_stage', { stage: tab.stageMode });
-  });
-
   // Display mode: Numbers | Symbols
   $('#mul-display').addEventListener('click', (event) => {
     const button = event.target.closest('button');
@@ -2062,6 +2188,13 @@ function initMultiplyTab() {
   });
 
   $('#mul-play').addEventListener('click', toggleSweepAnimation);
+  $('#mul-unfold').addEventListener('click', () => {
+    if (multiplyTab.view === 'pieces') {
+      multiplyTab.view = 'crossroads';
+      buildMultiplyTab(true);
+    }
+    requestAnimationFrame(playCrossroadsIntro);
+  });
 
   $('#mul-pieces').addEventListener('click', (event) => {
     const card = event.target.closest('.layer-card');

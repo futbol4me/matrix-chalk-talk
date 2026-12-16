@@ -29,7 +29,7 @@ const DESMOS_GRAPHS = [
       'Lock your own u and v to hit a target dot, then walk along the columns as a coded map',
     ],
     ctaLabel: 'Start Part 1: Vectors →',
-    url: 'https://www.desmos.com/notebook/h2iswxwt58/view',
+    url: 'https://www.desmos.com/notebook/sxfxmlc1vi/view',
   },
   {
     tab: 'scaling',
