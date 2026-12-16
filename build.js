@@ -27,6 +27,16 @@ const fontFile = path.join(
 );
 const fontBase64 = fs.readFileSync(fontFile).toString('base64');
 
+/* Bake the 2019 Desmos inspiration thumbnail inline as base64 so dist/index.html stays self-contained. */
+const inspirationFile = path.join(__dirname, 'docs', 'desmos-2019-inspiration.jpg');
+const inspirationDataUri = fs.existsSync(inspirationFile)
+  ? 'data:image/jpeg;base64,' + fs.readFileSync(inspirationFile).toString('base64')
+  : '';
+const centaurThumbFile = path.join(__dirname, 'docs', 'centaur-thumb.jpg');
+const centaurThumbDataUri = fs.existsSync(centaurThumbFile)
+  ? 'data:image/jpeg;base64,' + fs.readFileSync(centaurThumbFile).toString('base64')
+  : '';
+
 /* Read a file from an installed package in node_modules as text. */
 const readPackageFile = (relativePath) =>
   fs.readFileSync(path.join(__dirname, 'node_modules', relativePath), 'utf8');
@@ -105,7 +115,9 @@ ${readSource('style.css')}
 </style>
 </head>
 <body>
-${readSource('body.html')}
+${readSource('body.html')
+  .replace('__DESMOS_2019_IMG__', inspirationDataUri)
+  .replace('__CENTAUR_THUMB_IMG__', centaurThumbDataUri)}
 <script>
 ${libraries}
 </script>

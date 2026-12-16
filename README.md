@@ -18,13 +18,20 @@ Matrix Chalk Talk is a council team project led by **Coach Ed** in his rookie ye
 
 It is released under the **MIT License** and written in plain, heavily commented HTML, CSS, and JavaScript — zero frameworks — so curious learners can study *both* the math and the code.
 
+While this is independent work—recreating the wheel on our own terms from Coach Ed's [circa-2019 Desmos transformation sketch](https://www.desmos.com/calculator/t0x5spu8hg) (inspired by [this first Linear Algebra class](https://youtube.com/playlist?list=PLVzSe__TONVtPjoXxqsbRvNkitldVZY8q&si=7aMgRBvVT5LQRKXP))—we love Grant Sanderson's [3Blue1Brown](https://www.3blue1brown.com/topics/linear-algebra) videos (even without having watched the full series). Building things your own way, imperfections and all, is how real understanding sticks.
+
 #### About Coach Ed
-From an immigrant kid from Korea starting out at **Bronx PS 108**, to a fancy boarding school and an Ivy, Ed went from early VC and a semiconductor packaging startup to two decades on Wall Street (equity research Managing Director and hedge fund Partner), followed by a stint in smart-kitchen consumer tech. He later stepped in to teach at an urban public high school and has most recently been spotted as a part-time math tutor at City College—still recovering from the PTSD of the high school classroom. This project kicks off an exploration of how technology can improve the experience for both teachers and students.
+From **Bronx PS 108** as an immigrant kid from Korea, to a fancy boarding school and an Ivy, Ed went from early VC and a semiconductor packaging startup to two decades on Wall Street (equity research MD and hedge fund Partner), smart-kitchen tech, teaching urban public high school, and part-time tutoring at City College.
+
+Two early sparks drive this project: an **Apple II** that traded messy handwriting for exact **BASIC** code, and math teacher **Mike Brown** (Dan Brown's father), who taught around a round table—demanding students argue every idea out loud in words and valuing precise thinking over arithmetic slips. Matrix Chalk Talk brings that same spirit to dynamic visual tools.
+
+Two early sparks drive this project: an **Apple II** that traded messy handwriting for exact **BASIC** code, and math teacher **Mike Brown** (Dan Brown's father), who taught around a round table—demanding students argue every idea out loud in words and valuing precise thinking over arithmetic slips. Matrix Chalk Talk brings that same spirit to dynamic visual tools.
 
 ![Coach Ed wrangling symbolic soup and a flying abacus in the workshop](docs/Gemini_Generated_Image_ga5rrkga5rrkga5r.jpeg)
 
 ### Collaborate & Leave Comments
 Whether you're a math teacher, a student grinding through intro linear algebra, a data science learner, or a developer with ideas:
+- **Follow along:** [Follow Coach Ed (`@futbol4me`) on GitHub](https://github.com/futbol4me) or star this repo to catch new lessons and updates.
 - **Comments, bugs, and teaching ideas:** open a note on [GitHub Issues](https://github.com/futbol4me/matrix-chalk-talk/issues) (or click **Feedback ↗** right in the app header).
 - **Want to collaborate?** Fork the repo, experiment, or drop an issue saying what you'd like to build together—especially around live iPad digital-ink practice. Until math tests go away, students still have to write clearly under time pressure, and building that physical writing fluency is half the battle.
 

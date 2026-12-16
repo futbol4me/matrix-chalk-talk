@@ -33,9 +33,21 @@
 <!-- ================= Scaling (a Desmos graph; see desmos.js) ================= -->
 <section class="tab-panel" id="tab-scaling" hidden>
   <div class="panel workbench">
-    <div>
-      <h2 class="section-title">From Scaling to Turning the Paper</h2>
-      <p class="section-subtitle">Regular scaling locks your handles to the axes. Cut them loose — rotate, shear, and tilt like a game engine — and you've just discovered 2×2 matrix multiplication. Your visual intuition is your guide to success.</p>
+    <div class="scaling-hero-row">
+      <div>
+        <h2 class="section-title">From Scaling to Turning the Paper</h2>
+        <p class="section-subtitle">Regular scaling locks your handles to the axes. Cut them loose — rotate, shear, and tilt like a game engine — and you've just discovered 2×2 matrix multiplication. Your visual intuition is your guide to success.</p>
+      </div>
+      <div class="inspiration-box">
+        <a class="inspiration-thumb" id="scaling-inspiration" href="https://www.desmos.com/calculator/t0x5spu8hg" target="_blank" rel="noopener" title="Open the original circa-2019 Desmos graph in a new tab">
+          <img src="__DESMOS_2019_IMG__" alt="Original circa 2019 Desmos linear transformation star graph" />
+          <span class="inspiration-caption">Original · circa 2019 ↗</span>
+        </a>
+        <div class="inspiration-meta">
+          <a href="https://youtube.com/playlist?list=PLVzSe__TONVtPjoXxqsbRvNkitldVZY8q&amp;si=7aMgRBvVT5LQRKXP" target="_blank" rel="noopener">Class playlist ↗</a>
+          <button type="button" class="inspiration-replay" id="scaling-inspiration-replay" title="Replay fly-in">↻ Replay</button>
+        </div>
+      </div>
     </div>
     <div class="desmos-graphs" data-desmos-tab="scaling"></div>
   </div>
@@ -47,12 +59,16 @@
     <div class="studio-header">
       <div class="studio-toolbar">
         <div class="studio-segmented" id="mul-view" role="group" aria-label="How to read the product">
-          <button type="button" data-choice="crossroads" title="Falk crossroads: Row i of A meets Column j of B at AB(i,j)">Crossroads</button>
-          <button type="button" data-choice="columns" title="Scaling view: B's column mixes A's columns">Column mix</button>
-          <button type="button" data-choice="rows" title="Equations view: A's row swings 90° to mix B's rows">Row mix</button>
-          <button type="button" data-choice="pieces" title="Rank-1 layer cake: sum of (col k of A) × (row k of B)">Outer layers</button>
+          <button type="button" data-choice="crossroads" title="Falk crossroads: Row i of A meets Column j of X at B(i,j)">Crossroads</button>
+          <button type="button" data-choice="columns" title="Scaling view: X's column mixes A's columns">Column mix</button>
+          <button type="button" data-choice="rows" title="Equations view: A's row swings 90° to mix X's rows">Row mix</button>
+          <button type="button" data-choice="pieces" title="Rank-1 layer cake: sum of (col k of A) × (row k of X)">Outer layers</button>
         </div>
         <div class="studio-toolbar-group">
+          <div class="studio-segmented studio-segmented-compact" id="mul-notation" role="group" aria-label="Matrix names">
+            <button type="button" data-choice="ab" aria-pressed="true">A·B</button>
+            <button type="button" data-choice="axb" aria-pressed="false">A·X</button>
+          </div>
           <div class="studio-segmented studio-segmented-compact" id="mul-display" role="group" aria-label="Show numbers or symbols">
             <button type="button" data-choice="numbers">Numbers</button>
             <button type="button" data-choice="symbols">Symbols</button>
@@ -68,7 +84,7 @@
         <div class="studio-shape-picker" id="mul-shape"></div>
         <div class="studio-toolbar-group">
           <button type="button" class="studio-button studio-button-accent" id="mul-play" title="Animate across the matrix">▶ Animate</button>
-          <button type="button" class="studio-button" id="mul-unfold" title="Animate flat A × B = AB unfolding into Crossroads">Unfold</button>
+          <button type="button" class="studio-button" id="mul-unfold" title="Animate flat A × X = B unfolding into Crossroads">Unfold</button>
           <button type="button" class="studio-button" id="mul-edit" aria-pressed="false">Edit</button>
           <button type="button" class="studio-button" id="mul-random">New</button>
           <button type="button" class="studio-button" id="mul-swap">Swap</button>
@@ -117,7 +133,10 @@
         <div class="abacus-card" id="mul-abacus-card">
           <div class="abacus-header">
             <span class="abacus-title" id="mul-abacus-title">90° Turn &amp; Abacus Sum</span>
-            <button type="button" class="studio-button studio-button-ghost" id="mul-replay-turn" title="Replay the 90° turn animation">↻ Replay turn</button>
+            <div class="abacus-header-actions">
+              <button type="button" class="studio-button studio-button-ghost" id="mul-line-dance" title="Zipper pairs together and sum them one by one into the register">Line dance</button>
+              <button type="button" class="studio-button studio-button-ghost" id="mul-replay-turn" title="Replay the 90° turn animation">↻ Replay turn</button>
+            </div>
           </div>
           <div class="abacus-body" id="mul-abacus"></div>
         </div>
@@ -222,8 +241,16 @@
 </section>
 </main>
 <footer class="site-footer">
-  <span><strong>BETA</strong> · Led by Coach Ed &amp; council team · <a href="https://github.com/futbol4me/matrix-chalk-talk" target="_blank" rel="noopener">Open source (MIT)</a></span>
+  <span class="footer-brand">
+    <a class="footer-centaur-btn" href="https://github.com/futbol4me/matrix-chalk-talk" target="_blank" rel="noopener" title="Coach Ed's workshop &amp; MIT open-source repo on GitHub">
+      <img src="__CENTAUR_THUMB_IMG__" alt="Coach Ed centaur workshop thumbnail" />
+      <span>Open source (MIT) ↗</span>
+    </a>
+    <span><strong>BETA</strong> · Independent work by Coach Ed &amp; council team · Inspired in part by <a href="https://www.3blue1brown.com/topics/linear-algebra" target="_blank" rel="noopener">3Blue1Brown ↗</a></span>
+  </span>
   <span class="footer-links">
+    <a href="https://github.com/futbol4me" target="_blank" rel="noopener">Follow Coach Ed ↗</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
     <a href="https://github.com/futbol4me/matrix-chalk-talk/issues" target="_blank" rel="noopener">Leave comments &amp; ideas ↗</a>
     <span class="footer-sep" aria-hidden="true">·</span>
     <button type="button" class="footer-btn" id="telemetry-toggle" aria-pressed="true" title="Anonymous, cookieless usage stats for improving the lesson and our Data Science class project — no personal info">Anonymous stats: On</button>

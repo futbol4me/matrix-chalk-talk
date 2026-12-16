@@ -37,14 +37,60 @@ function showTab(name) {
   if (name === 'multiply' && typeof playCrossroadsIntro === 'function' && !multiplyTab.hasPlayedIntro) {
     requestAnimationFrame(playCrossroadsIntro);
   }
-  if (name === 'multiply' && typeof playCrossroadsIntro === 'function' && !multiplyTab.hasPlayedIntro) {
-    requestAnimationFrame(playCrossroadsIntro);
+  if (name === 'scaling' && !hasPlayedInspirationFlyover) {
+    requestAnimationFrame(playScalingInspirationFlyover);
   }
   loadDesmosGraphs(name); // does nothing for tabs without Desmos graphs
   if (name === 'equations') {
     systemView.fit();
     paintEquationsFocus(null, true);
   }
+}
+
+let hasPlayedInspirationFlyover = false;
+
+/* Fly the 2019 Desmos inspiration preview across the Scaling page and land it in its thumbnail. */
+function playScalingInspirationFlyover() {
+  const thumb = $('#scaling-inspiration');
+  const thumbImg = thumb && $('img', thumb);
+  if (!thumb || !thumbImg || !thumbImg.getAttribute('src')) return;
+  hasPlayedInspirationFlyover = true;
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  $$('.inspiration-flyover').forEach((el) => el.remove());
+  const thumbRect = thumb.getBoundingClientRect();
+  if (!thumbRect.width) return;
+
+  const startWidth = Math.min(360, Math.round(window.innerWidth * 0.78));
+  const flyer = document.createElement('div');
+  flyer.className = 'inspiration-flyover';
+  flyer.innerHTML = `<img src="${thumbImg.getAttribute('src')}" alt="" /><span>Original · pre-3B1B circa 2019</span>`;
+  flyer.style.width = startWidth + 'px';
+  flyer.style.left = Math.round(window.innerWidth / 2 - startWidth / 2) + 'px';
+  flyer.style.top = '78px';
+  flyer.style.transform = 'rotate(-3deg) scale(1.03)';
+  flyer.style.opacity = '0';
+  document.body.appendChild(flyer);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        flyer.style.opacity = '1';
+      }, 180);
+      setTimeout(() => {
+        const destRect = thumb.getBoundingClientRect();
+        flyer.style.left = destRect.left + 'px';
+        flyer.style.top = destRect.top + 'px';
+        flyer.style.width = destRect.width + 'px';
+        flyer.style.transform = 'rotate(0deg) scale(1)';
+      }, 1550);
+      setTimeout(() => {
+        flyer.style.opacity = '0';
+        setTimeout(() => flyer.remove(), 450);
+      }, 2800);
+    });
+  });
 }
 
 /* State to keep when the artifact viewer reloads the page. Fractions are saved as text ("−3/2"). */
@@ -145,6 +191,7 @@ function start(savedState) {
   initEquationsTab();
   initPictureTab();
   initDesmosGraphs();
+  $('#scaling-inspiration-replay')?.addEventListener('click', playScalingInspirationFlyover);
   if (typeof initTelemetry === 'function') initTelemetry();
   buildMultiplyTab(false);
   buildEquationsTab();

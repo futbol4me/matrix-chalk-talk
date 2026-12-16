@@ -182,6 +182,7 @@ const multiplyTab = {
   B: null, // top matrix
   AB: null, // product A × B, recomputed whenever A or B changes
   view: 'crossroads', // 'crossroads' | 'columns' | 'rows' | 'pieces'
+  notation: 'ab', // 'ab' (A·B = AB) | 'axb' (A·X = B / A·x = b)
   display: 'numbers', // 'numbers' | 'symbols'
   focusRow: 0, // highlighted row index i (0-based)
   focusColumn: 0, // highlighted column index j (0-based)
@@ -200,7 +201,21 @@ const multiplyTab = {
   turnCounter: 0, // incremented on each 90° turn replay
   hasPlayedIntro: false, // plays the flat A×B=AB -> Crossroads unfold once on first entry
   introTimers: [], // pending setTimeout IDs for the unfold intro
+  danceTimers: [], // pending setTimeout IDs for the Dot Product Line Dance adder
 };
+
+/* Return the display names and symbol letters for the active A·B or A·X notation toggle. */
+function matrixNames(p) {
+  if (multiplyTab.notation === 'axb') {
+    return {
+      topName: p === 1 ? 'x' : 'X',
+      resultName: p === 1 ? 'b' : 'B',
+      topSym: 'x',
+      resultSym: 'b',
+    };
+  }
+  return { topName: 'B', resultName: 'AB', topSym: 'b', resultSym: 'c' };
+}
 
 let multiplyBoard; // the "on paper" chalkboard panel
 
@@ -276,6 +291,7 @@ function stopMultiplySweep() {
     multiplyTab.sweepTimerId = null;
   }
   if (multiplyTab.introTimers.length) cancelCrossroadsIntro();
+  if (multiplyTab.danceTimers.length) stopLineDance();
   const playButton = $('#mul-play');
   if (playButton) {
     playButton.textContent = '▶ Animate';
@@ -539,13 +555,18 @@ function syncToolbarState(m, n, p) {
   $$('#mul-view button').forEach((button) =>
     button.setAttribute('aria-pressed', button.dataset.choice === tab.view),
   );
+  $$('#mul-notation button').forEach((button) =>
+    button.setAttribute('aria-pressed', button.dataset.choice === tab.notation),
+  );
   $$('#mul-display button').forEach((button) =>
     button.setAttribute('aria-pressed', button.dataset.choice === tab.display),
   );
+  const { topName } = matrixNames(p);
   $('#mul-edit').setAttribute('aria-pressed', tab.isEditing);
   $('#mul-practice').setAttribute('aria-pressed', tab.isPracticing);
   $('#mul-swap').disabled = m !== p;
-  $('#mul-swap').title = m !== p ? "BA needs B's columns to match A's rows" : 'Multiply in the other order';
+  $('#mul-swap').title =
+    m !== p ? `${topName}A needs ${topName}'s columns to match A's rows` : 'Multiply in the other order';
   $('#mul-preset').value = tab.preset;
 
   const scene = $('#mul-scene');
@@ -563,9 +584,10 @@ function renderShapePicker(m, n, p) {
     `<button type="button" data-dimension="${dimension}" data-delta="1" aria-label="More ${description}" ${value >= 5 ? 'disabled' : ''}>+</button>` +
     '</span>';
 
+  const { topName } = matrixNames(p);
   $('#mul-shape').innerHTML =
     `<span class="shape-group"><b>A</b>${buildStepper('m', m, 'rows in A', false)}<i>×</i>${buildStepper('n', n, 'inner dimension n', true)}</span>` +
-    `<span class="shape-group"><b>B</b>${buildStepper('n', n, 'inner dimension n', true)}<i>×</i>${buildStepper('p', p, 'columns in B', false)}</span>`;
+    `<span class="shape-group"><b>${topName}</b>${buildStepper('n', n, 'inner dimension n', true)}<i>×</i>${buildStepper('p', p, `columns in ${topName}`, false)}</span>`;
 }
 
 /* Pick a smaller font class for wide fractions or long symbols so they fit their square tile. */
@@ -659,8 +681,9 @@ function renderCrossroadsGrid() {
   const usesSymbols = tab.display === 'symbols';
   const hideAnswers = tab.isPracticing && !tab.answersRevealed;
 
+  const { topName, resultName, topSym, resultSym } = matrixNames(p);
   const matrixBHTML = buildMatrixHTML('B', tab.B, {
-    symbolLetter: 'b',
+    symbolLetter: topSym,
     isEditable: tab.isEditing,
     isResult: false,
     usesSymbols,
@@ -674,18 +697,18 @@ function renderCrossroadsGrid() {
     hideAnswers,
   });
   const matrixABHTML = buildMatrixHTML('C', tab.AB, {
-    symbolLetter: 'c',
+    symbolLetter: resultSym,
     isEditable: false,
     isResult: true,
     usesSymbols,
     hideAnswers,
   });
 
-  // Notice that both A and AB place their label BELOW the brackets, so their rows line up pixel-for-pixel.
+  // Notice that both A and the result matrix place their label BELOW the brackets, so their rows line up pixel-for-pixel.
   host.innerHTML =
     `<div class="crossroads-quadrant quadrant-corner">${buildCornerCardHTML(m, n, p, tab.view)}</div>` +
     `<div class="crossroads-quadrant quadrant-b">` +
-    `  <div class="crossroads-matrix-label"><b>B</b><span>${n} × ${p}</span><em>columns drop ↓</em></div>` +
+    `  <div class="crossroads-matrix-label"><b>${topName}</b><span>${n} × ${p}</span><em>${p === 1 && tab.notation === 'axb' ? 'vector drops ↓' : 'columns drop ↓'}</em></div>` +
     `  ${matrixBHTML}` +
     '</div>' +
     `<div class="crossroads-quadrant quadrant-a">` +
@@ -694,7 +717,7 @@ function renderCrossroadsGrid() {
     '</div>' +
     `<div class="crossroads-quadrant quadrant-result">` +
     `  ${matrixABHTML}` +
-    `  <div class="crossroads-matrix-label label-result"><b>AB</b><span>${m} × ${p}</span><em>where row meets col</em></div>` +
+    `  <div class="crossroads-matrix-label label-result"><b>${resultName}</b><span>${m} × ${p}</span><em>where row meets col</em></div>` +
     '</div>';
 }
 
@@ -1093,20 +1116,21 @@ function updateStageFooter(focus, m, n, p) {
   const columnNumber = focus.column + 1;
   const layerNumber = tab.focusTerm + 1;
 
+  const { topName, resultName } = matrixNames(p);
   let whereText;
   let captionHTML;
   if (tab.view === 'crossroads') {
     whereText = `Entry (${rowNumber}, ${columnNumber})`;
-    captionHTML = `<b>On paper:</b> trace <b>Row ${rowNumber} of A</b> right and <b>Col ${columnNumber} of B</b> down — tip Col ${columnNumber} 90°, multiply pairs, sum into <b>(${rowNumber}, ${columnNumber})</b>.`;
+    captionHTML = `<b>On paper:</b> trace <b>Row ${rowNumber} of A</b> right and <b>Col ${columnNumber} of ${topName}</b> down — tip Col ${columnNumber} 90°, multiply pairs, sum into <b>${resultName}(${rowNumber}, ${columnNumber})</b>.`;
   } else if (tab.view === 'columns') {
     whereText = `Column ${columnNumber} of ${p}`;
-    captionHTML = `<b>Scaling view:</b> Column ${columnNumber} of B supplies the weights that scale and sum <b>A’s ${n} columns</b> into Column ${columnNumber} of AB.`;
+    captionHTML = `<b>Scaling view:</b> Column ${columnNumber} of ${topName} supplies the weights that scale and sum <b>A’s ${n} columns</b> into Column ${columnNumber} of ${resultName}.`;
   } else if (tab.view === 'rows') {
     whereText = `Row ${rowNumber} of ${m}`;
-    captionHTML = `<b>Equations view:</b> Row ${rowNumber} of A swings 90° vertically beside B so each weight scales its matching <b>row of B</b>.`;
+    captionHTML = `<b>Equations view:</b> Row ${rowNumber} of A swings 90° vertically beside ${topName} so each weight scales its matching <b>row of ${topName}</b>.`;
   } else {
     whereText = `Layer ${layerNumber} of ${n}`;
-    captionHTML = `<b>Outer layer ${layerNumber}:</b> (Column ${layerNumber} of A) × (Row ${layerNumber} of B) makes one rank-1 sheet. Stack & sum all ${n} layers to build AB.`;
+    captionHTML = `<b>Outer layer ${layerNumber}:</b> (Column ${layerNumber} of A) × (Row ${layerNumber} of ${topName}) makes one rank-1 sheet. Stack & sum all ${n} layers to build ${resultName}.`;
   }
 
   $('#mul-where').textContent = whereText;
@@ -1153,7 +1177,7 @@ function updatePracticeBar(m, p) {
 
 /* HTML for the Crossroads Abacus: B's column tipped 90° over A's row → paired products → sum. */
 function buildCrossroadsAbacusHTML(context) {
-  const { row, column, n, hideAnswer, turnClass, aHTML, bHTML, productHTML, answerHTML } = context;
+  const { row, column, n, hideAnswer, turnClass, topName, aHTML, bHTML, productHTML, answerHTML } = context;
   if (hideAnswer && !multiplyTab.isGuideShown) {
     return (
       '<div class="abacus-exam-blank">' +
@@ -1180,16 +1204,15 @@ function buildCrossroadsAbacusHTML(context) {
 
   return (
     `<div class="abacus-stage${turnClass}" data-turn="${multiplyTab.turnCounter}">` +
-    '  <div class="abacus-turn-bar">' +
-    `    <span class="abacus-tag abacus-tag-b">Col ${column + 1} of B tipped 90°</span>` +
-    '    <span class="abacus-turn-arrow">↷</span>' +
-    `    <span class="abacus-tag abacus-tag-a">lined over Row ${row + 1} of A</span>` +
-    '  </div>' +
     '  <div class="abacus-machine">' +
     `    <div class="abacus-rails">${railsHTML}</div>` +
-    '    <div class="abacus-sum-cap">' +
-    '      <span class="abacus-equals">=</span>' +
-    `      <div class="abacus-crucible${hideAnswer ? ' is-hidden' : ''}">${hideAnswer ? '?' : answerHTML(row, column)}</div>` +
+    '    <div class="abacus-right-col">' +
+    `      <span class="abacus-row-pill">Col ${column + 1} of ${topName} ↷ 90°</span>` +
+    `      <span class="abacus-row-pill">Row ${row + 1} of A</span>` +
+    '      <div class="abacus-sum-cap">' +
+    '        <span class="abacus-equals">=</span>' +
+    `        <div class="abacus-crucible${hideAnswer ? ' is-hidden' : ''}">${hideAnswer ? '?' : answerHTML(row, column)}</div>` +
+    '      </div>' +
     '    </div>' +
     '  </div>' +
     '</div>'
@@ -1198,7 +1221,7 @@ function buildCrossroadsAbacusHTML(context) {
 
 /* HTML for Column mix: B's weights scaling each column of A and summing into Col j of AB. */
 function buildColumnMixAbacusHTML(context) {
-  const { column, m, n, hideAnswer, turnClass, aHTML, bHTML, answerHTML } = context;
+  const { column, m, n, hideAnswer, turnClass, topName, aHTML, bHTML, answerHTML } = context;
   const termsHTML = range(n)
     .map((k) => {
       const colorClass = colorClassForIndex(k);
@@ -1221,7 +1244,7 @@ function buildColumnMixAbacusHTML(context) {
   return (
     `<div class="abacus-stage${turnClass}" data-turn="${multiplyTab.turnCounter}">` +
     '  <div class="abacus-turn-bar">' +
-    `    <span class="abacus-tag abacus-tag-b">Col ${column + 1} of B = weights</span>` +
+    `    <span class="abacus-tag abacus-tag-b">Col ${column + 1} of ${topName} = weights</span>` +
     '    <span class="abacus-turn-arrow">→</span>' +
     '    <span class="abacus-tag abacus-tag-a">scale A’s columns &amp; sum</span>' +
     '  </div>' +
@@ -1270,7 +1293,7 @@ function buildRowMixAbacusHTML(context) {
 
 /* HTML for Outer layers: Column k of A × Row k of B = rank-1 layer k. */
 function buildOuterLayerAbacusHTML(context) {
-  const { layerIndex, m, p, hideAnswer, aHTML, bHTML, productHTML } = context;
+  const { layerIndex, m, p, hideAnswer, topName, aHTML, bHTML, productHTML } = context;
   const colorClass = colorClassForIndex(layerIndex);
   const columnCells = range(m)
     .map((r) => `<span>${aHTML(r, layerIndex)}</span>`)
@@ -1289,7 +1312,7 @@ function buildOuterLayerAbacusHTML(context) {
   return (
     '<div class="abacus-stage">' +
     '  <div class="abacus-turn-bar">' +
-    `    <span class="abacus-tag ${colorClass}">Col ${layerIndex + 1} of A × Row ${layerIndex + 1} of B</span>` +
+    `    <span class="abacus-tag ${colorClass}">Col ${layerIndex + 1} of A × Row ${layerIndex + 1} of ${topName}</span>` +
     '    <span class="abacus-turn-arrow">=</span>' +
     `    <span class="abacus-tag abacus-tag-result">Rank-1 Layer ${layerIndex + 1}</span>` +
     '  </div>' +
@@ -1306,9 +1329,11 @@ function buildOuterLayerAbacusHTML(context) {
 
 /* Render the right-hand Abacus Conveyor card for whichever lens is active. */
 function renderAbacusConveyor(shouldAnimateTurn) {
+  stopLineDance();
   const host = $('#mul-abacus');
   const titleElement = $('#mul-abacus-title');
   const replayButton = $('#mul-replay-turn');
+  const danceButton = $('#mul-line-dance');
   if (!host) return;
 
   const { A, B, AB, view, focusTerm } = multiplyTab;
@@ -1317,6 +1342,7 @@ function renderAbacusConveyor(shouldAnimateTurn) {
   const usesSymbols = multiplyTab.display === 'symbols';
   const hideAnswer = multiplyTab.isPracticing && !multiplyTab.answersRevealed && !isFocusedGroupSolved();
 
+  const { topName, resultName, topSym, resultSym } = matrixNames(p);
   if (shouldAnimateTurn) multiplyTab.turnCounter++;
   const context = {
     row: focus.row,
@@ -1325,32 +1351,383 @@ function renderAbacusConveyor(shouldAnimateTurn) {
     m,
     n,
     p,
+    topName,
+    resultName,
     hideAnswer,
     turnClass: shouldAnimateTurn ? ' is-turning' : '',
     aHTML: (r, c) => (usesSymbols ? symbolHTML('a', r, c) : A[r][c].toHTML()),
-    bHTML: (r, c) => (usesSymbols ? symbolHTML('b', r, c) : B[r][c].toHTML()),
+    bHTML: (r, c) => (usesSymbols ? symbolHTML(topSym, r, c) : B[r][c].toHTML()),
     productHTML: (r, k, c) =>
-      usesSymbols ? symbolHTML('a', r, k) + symbolHTML('b', k, c) : A[r][k].times(B[k][c]).toHTML(),
-    answerHTML: (r, c) => (usesSymbols ? symbolHTML('c', r, c) : AB[r][c].toHTML()),
+      usesSymbols ? symbolHTML('a', r, k) + symbolHTML(topSym, k, c) : A[r][k].times(B[k][c]).toHTML(),
+    answerHTML: (r, c) => (usesSymbols ? symbolHTML(resultSym, r, c) : AB[r][c].toHTML()),
   };
 
   if (view === 'crossroads') {
-    titleElement.textContent = `90° Turn & Abacus Sum → AB(${focus.row + 1}, ${focus.column + 1})`;
+    titleElement.textContent = `90° Turn & Abacus Sum → ${resultName}(${focus.row + 1}, ${focus.column + 1})`;
     replayButton.hidden = false;
+    if (danceButton) danceButton.hidden = hideAnswer;
     host.innerHTML = buildCrossroadsAbacusHTML(context);
   } else if (view === 'columns') {
-    titleElement.textContent = `Spinning Column Scalers → Col ${focus.column + 1} of AB`;
+    titleElement.textContent = `Spinning Column Scalers → Col ${focus.column + 1} of ${resultName}`;
     replayButton.hidden = false;
+    if (danceButton) danceButton.hidden = true;
     host.innerHTML = buildColumnMixAbacusHTML(context);
   } else if (view === 'rows') {
-    titleElement.textContent = `90° Up-Swing → Row ${focus.row + 1} of AB`;
+    titleElement.textContent = `90° Up-Swing → Row ${focus.row + 1} of ${resultName}`;
     replayButton.hidden = false;
+    if (danceButton) danceButton.hidden = true;
     host.innerHTML = buildRowMixAbacusHTML(context);
   } else {
     titleElement.textContent = `Outer Layer ${focusTerm + 1} of ${n}`;
     replayButton.hidden = true;
+    if (danceButton) danceButton.hidden = true;
     host.innerHTML = buildOuterLayerAbacusHTML(context);
   }
+}
+
+let hoedownAudioContext = null;
+
+/* Synthesize a quick banjo/bell note with Web Audio API (offline-safe, zero audio assets). */
+function playHoedownTone(frequency, durationSeconds, waveType, gainPeak) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!hoedownAudioContext) hoedownAudioContext = new AudioCtx();
+    if (hoedownAudioContext.state === 'suspended') hoedownAudioContext.resume();
+
+    const now = hoedownAudioContext.currentTime;
+    const oscillator = hoedownAudioContext.createOscillator();
+    const gain = hoedownAudioContext.createGain();
+    oscillator.type = waveType || 'triangle';
+    oscillator.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainPeak || 0.08, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSeconds);
+    oscillator.connect(gain);
+    gain.connect(hoedownAudioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + durationSeconds + 0.02);
+  } catch {
+    // Ignore audio errors when muted or blocked by browser policy.
+  }
+}
+
+/* Cancel any running Dot Product Line Dance timers and clean up caller/sigma/rail classes. */
+function stopLineDance() {
+  if (multiplyTab.danceTimers.length) {
+    multiplyTab.danceTimers.forEach((id) => clearTimeout(id));
+    multiplyTab.danceTimers = [];
+  }
+  const scene = $('#mul-scene');
+  if (scene) {
+    scene.classList.remove('is-stage-dancing');
+    $$('.stage-dance-layer', scene).forEach((el) => el.remove());
+  }
+}
+
+/*
+ * Dot Product Line Dance (left Crossroads stage only, in the open top-left gap):
+ *   1. Glide Row i of A and Col j of B cleanly into the gap (clear origin, no bounce yet)
+ *   2. Multiply time: do-si-do bounce & clamp into the product line
+ *   3. Slow Σ sum showing k = 1..n and RC notation, then fly the sum into AB(i, j)
+ */
+function playLineDance() {
+  if (multiplyTab.view !== 'crossroads') return;
+  const scene = $('#mul-scene');
+  const grid = $('#mul-product');
+  const quadA = grid && $('.quadrant-a', grid);
+  const quadB = grid && $('.quadrant-b', grid);
+  const focus = currentFocus();
+  const targetCell =
+    scene &&
+    $(`.crossroads-cell[data-matrix="C"][data-row="${focus.row}"][data-col="${focus.column}"]`, scene);
+  if (!scene || !quadA || !quadB || !targetCell) return;
+
+  stopLineDance();
+
+  const { A, B, AB, display } = multiplyTab;
+  const usesSymbols = display === 'symbols';
+  const n = A[0].length;
+  const p = B[0].length;
+  const { topName, resultName, topSym, resultSym } = matrixNames(p);
+  const rNum = focus.row + 1;
+  const cNum = focus.column + 1;
+
+  const sceneRect = scene.getBoundingClientRect();
+  const aQuadRect = quadA.getBoundingClientRect();
+  const bQuadRect = quadB.getBoundingClientRect();
+  const targetRect = targetCell.getBoundingClientRect();
+
+  // Keep everything inside the open top-left gap: right of left edge, left of B, above A.
+  const gapLeft = 10;
+  const gapRight = Math.max(220, bQuadRect.left - sceneRect.left - 14);
+  const gapWidth = gapRight - gapLeft;
+  const gapTop = Math.max(58, bQuadRect.top - sceneRect.top + 24);
+  const gapBottom = Math.max(gapTop + 145, aQuadRect.top - sceneRect.top - 8);
+
+  const tileGap = usesSymbols ? 10 : 6;
+  const tileSize = Math.max(30, Math.min(42, Math.floor((gapWidth - (n - 1) * tileGap) / Math.max(n, 2))));
+  const lineWidth = n * tileSize + (n - 1) * tileGap;
+  const floorLeft = Math.max(gapLeft, gapLeft + (gapWidth - lineWidth) / 2);
+  const topRowY = gapTop;
+  const botRowY = topRowY + tileSize + 6;
+  const prodRowY = botRowY + tileSize + 8;
+
+  scene.classList.add('is-stage-dancing');
+  const stageLayer = document.createElement('div');
+  stageLayer.className = 'stage-dance-layer';
+
+  const stageCaller = document.createElement('div');
+  stageCaller.className = 'dance-caller stage-dance-caller';
+  stageCaller.textContent = `R${rNum} of A & C${cNum} of ${topName} — gliding into the gap`;
+  stageLayer.appendChild(stageCaller);
+
+  const bTag = document.createElement('span');
+  bTag.className = 'stage-dance-rc';
+  bTag.textContent = `C${cNum} of ${topName} (turned 90°)`;
+  bTag.style.left = floorLeft + 'px';
+  bTag.style.top = topRowY - 22 + 'px';
+  bTag.style.opacity = '0';
+
+  const aTag = document.createElement('span');
+  aTag.className = 'stage-dance-rc';
+  aTag.textContent = `R${rNum} of A`;
+  aTag.style.left = floorLeft + 'px';
+  aTag.style.top = botRowY + tileSize + 4 + 'px';
+  aTag.style.opacity = '0';
+
+  stageLayer.appendChild(bTag);
+  stageLayer.appendChild(aTag);
+
+  const aDancers = [];
+  const bDancers = [];
+  const productDancers = [];
+
+  for (let k = 0; k < n; k++) {
+    const aCell = $(`.crossroads-cell[data-matrix="A"][data-row="${focus.row}"][data-col="${k}"]`, scene);
+    const bCell = $(`.crossroads-cell[data-matrix="B"][data-row="${k}"][data-col="${focus.column}"]`, scene);
+    if (!aCell || !bCell) continue;
+
+    const aRect = aCell.getBoundingClientRect();
+    const bRect = bCell.getBoundingClientRect();
+    const colorClass = colorClassForIndex(k);
+
+    const bTile = document.createElement('div');
+    bTile.className = `stage-dancer ${colorClass}`;
+    bTile.innerHTML = usesSymbols ? symbolHTML(topSym, k, focus.column) : B[k][focus.column].toHTML();
+    bTile.style.width = bRect.width + 'px';
+    bTile.style.height = bRect.height + 'px';
+    bTile.style.left = bRect.left - sceneRect.left + 'px';
+    bTile.style.top = bRect.top - sceneRect.top + 'px';
+
+    const aTile = document.createElement('div');
+    aTile.className = `stage-dancer ${colorClass}`;
+    aTile.innerHTML = usesSymbols ? symbolHTML('a', focus.row, k) : A[focus.row][k].toHTML();
+    aTile.style.width = aRect.width + 'px';
+    aTile.style.height = aRect.height + 'px';
+    aTile.style.left = aRect.left - sceneRect.left + 'px';
+    aTile.style.top = aRect.top - sceneRect.top + 'px';
+
+    stageLayer.appendChild(bTile);
+    stageLayer.appendChild(aTile);
+    bDancers.push({ el: bTile, k });
+    aDancers.push({ el: aTile, k });
+  }
+
+  const stageSigmaBox = document.createElement('div');
+  stageSigmaBox.className = 'stage-sigma-box';
+  stageSigmaBox.style.opacity = '0';
+  stageSigmaBox.style.left = floorLeft + 'px';
+  stageSigmaBox.style.top = prodRowY + tileSize + 8 + 'px';
+  stageSigmaBox.innerHTML =
+    `<div class="sigma-gate">` +
+    `  <span class="sigma-bound">n=${n}</span>` +
+    `  <span class="sigma-symbol">Σ</span>` +
+    `  <span class="sigma-bound" data-stage-k>k=1</span>` +
+    `</div>` +
+    `<div style="display:flex;flex-direction:column;gap:4px;">` +
+    `  <span class="stage-dance-rc" style="position:static;" data-stage-rc>R${rNum} · C${cNum}</span>` +
+    `  <div class="stage-sigma-total" data-stage-total>0</div>` +
+    `</div>`;
+  stageLayer.appendChild(stageSigmaBox);
+  const stageSigmaGate = $('.sigma-gate', stageSigmaBox);
+  const stageSigmaK = $('[data-stage-k]', stageSigmaBox);
+  const stageSigmaRC = $('[data-stage-rc]', stageSigmaBox);
+  const stageSigmaTotal = $('[data-stage-total]', stageSigmaBox);
+
+  scene.appendChild(stageLayer);
+
+  // Step 1 (0ms -> 1550ms): Graceful curved arc from A and B into the lineup (no bounce yet).
+  bDancers.forEach(({ el }) => {
+    el.style.transform = 'rotate(-22deg)';
+  });
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      bDancers.forEach(({ el, k }) => {
+        el.style.transitionDelay = k * 75 + 'ms';
+        el.style.width = tileSize + 'px';
+        el.style.height = tileSize + 'px';
+        el.style.left = floorLeft + k * (tileSize + tileGap) + 'px';
+        el.style.top = topRowY + 'px';
+        el.style.transform = 'rotate(0deg)';
+      });
+      aDancers.forEach(({ el, k }) => {
+        el.style.transitionDelay = k * 75 + 'ms';
+        el.style.width = tileSize + 'px';
+        el.style.height = tileSize + 'px';
+        el.style.left = floorLeft + k * (tileSize + tileGap) + 'px';
+        el.style.top = botRowY + 'px';
+      });
+    });
+  });
+  multiplyTab.danceTimers.push(
+    setTimeout(() => {
+      bTag.style.opacity = '1';
+      aTag.style.opacity = '1';
+      [...bDancers, ...aDancers].forEach(({ el }) => {
+        el.style.transitionDelay = '0ms';
+      });
+    }, 1150),
+  );
+
+  // Step 2 (1550ms -> 2450ms): Spin partners 360° (no wiggle), then drop the Product Line below!
+  multiplyTab.danceTimers.push(
+    setTimeout(() => {
+      stageCaller.textContent = '🌀 Spin & multiply — products drop below!';
+      bDancers.forEach(({ el }) => {
+        el.style.transition = 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'rotate(360deg) scale(1.06)';
+      });
+      aDancers.forEach(({ el }) => {
+        el.style.transition = 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'rotate(-360deg) scale(1.06)';
+      });
+      playHoedownTone(392.0, 0.14, 'triangle', 0.07);
+    }, 1550),
+  );
+
+  multiplyTab.danceTimers.push(
+    setTimeout(() => {
+      stageCaller.textContent = `🪡 Product line zips through Σ (k = 1..${n}) → ${resultName}(R${rNum}, C${cNum})`;
+      bTag.style.opacity = '0';
+      aTag.style.opacity = '0';
+      bDancers.forEach(({ el }) => {
+        el.style.transform = 'rotate(360deg) scale(1)';
+      });
+      aDancers.forEach(({ el }) => {
+        el.style.transform = 'rotate(-360deg) scale(1)';
+      });
+
+      for (let k = 0; k < n; k++) {
+        const pTile = document.createElement('div');
+        pTile.className = `stage-dancer is-product ${colorClassForIndex(k)}`;
+        pTile.innerHTML = usesSymbols
+          ? symbolHTML('a', focus.row, k) + symbolHTML(topSym, k, focus.column)
+          : A[focus.row][k].times(B[k][focus.column]).toHTML();
+        pTile.style.height = tileSize + 'px';
+        pTile.style.left = floorLeft + k * (tileSize + tileGap) + 'px';
+        pTile.style.top = botRowY + 'px';
+        pTile.style.opacity = '0';
+        stageLayer.appendChild(pTile);
+        productDancers[k] = pTile;
+      }
+      void stageLayer.offsetWidth;
+      productDancers.forEach((pTile, k) => {
+        pTile.style.transition =
+          'top 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease, transform 260ms ease';
+        pTile.style.transitionDelay = k * 45 + 'ms';
+        pTile.style.top = prodRowY + 'px';
+        pTile.style.opacity = '1';
+      });
+      stageSigmaBox.style.opacity = '1';
+      playHoedownTone(523.25, 0.16, 'triangle', 0.08);
+    }, 2200),
+  );
+
+  // Step 3 (2750ms+, 420ms per term): Σ glides across the Product Line (k = 1..n).
+  const pentatonicHz = [392.0, 440.0, 523.25, 587.33, 659.25];
+  const stepDelay = 420;
+  const startAt = 2750;
+  let runningTotal = new Fraction(0);
+  const symbolParts = [];
+
+  for (let k = 0; k < n; k++) {
+    multiplyTab.danceTimers.push(
+      setTimeout(
+        () => {
+          productDancers.forEach((pEl, idx) => {
+            if (!pEl) return;
+            pEl.style.transitionDelay = '0ms';
+            if (idx < k) {
+              pEl.style.opacity = '0.32';
+              pEl.style.transform = 'scale(0.92)';
+            } else if (idx === k) {
+              pEl.style.transform = 'translateY(-4px) scale(1.1)';
+            }
+          });
+          stageSigmaBox.style.left = Math.max(gapLeft, floorLeft + k * (tileSize + tileGap) - 18) + 'px';
+
+          if (usesSymbols) {
+            symbolParts.push(symbolHTML('a', focus.row, k) + symbolHTML(topSym, k, focus.column));
+            stageSigmaTotal.style.fontSize = '13px';
+            stageSigmaTotal.innerHTML =
+              symbolParts.length <= 2 ? symbolParts.join(' + ') : `${symbolParts.length} terms`;
+          } else {
+            runningTotal = runningTotal.plus(A[focus.row][k].times(B[k][focus.column]));
+            stageSigmaTotal.style.fontSize = '';
+            stageSigmaTotal.innerHTML = runningTotal.toHTML();
+          }
+
+          stageSigmaK.textContent = `k=${k + 1}`;
+          stageSigmaRC.textContent = `a(${rNum},${k + 1})·${topSym}(${k + 1},${cNum}) → R${rNum}C${cNum}`;
+          stageSigmaGate.classList.remove('is-chomping');
+          void stageSigmaGate.offsetWidth;
+          stageSigmaGate.classList.add('is-chomping');
+          playHoedownTone(pentatonicHz[k % pentatonicHz.length], 0.14, 'triangle', 0.07);
+        },
+        startAt + k * stepDelay,
+      ),
+    );
+  }
+
+  // Step 4: Arc the finished sum into AB(R, C).
+  const finishAt = startAt + n * stepDelay + 240;
+  multiplyTab.danceTimers.push(
+    setTimeout(() => {
+      stageCaller.textContent = `🔔 Landing in ${resultName}(R${rNum}, C${cNum})!`;
+      stageSigmaGate.classList.remove('is-chomping');
+
+      const finalSumHTML = usesSymbols
+        ? symbolHTML(resultSym, focus.row, focus.column)
+        : AB[focus.row][focus.column].toHTML();
+
+      const totalRect = stageSigmaTotal.getBoundingClientRect();
+      const flyer = document.createElement('div');
+      flyer.className = 'stage-dancer is-product';
+      flyer.innerHTML = finalSumHTML;
+      flyer.style.left = totalRect.left - sceneRect.left + 'px';
+      flyer.style.top = totalRect.top - sceneRect.top + 'px';
+      flyer.style.width = totalRect.width + 'px';
+      flyer.style.height = totalRect.height + 'px';
+      stageLayer.appendChild(flyer);
+      void flyer.offsetWidth;
+
+      stageSigmaBox.style.opacity = '0.2';
+      flyer.style.left = targetRect.left - sceneRect.left + 'px';
+      flyer.style.top = targetRect.top - sceneRect.top + 'px';
+      flyer.style.width = targetRect.width + 'px';
+      flyer.style.height = targetRect.height + 'px';
+      flyer.style.transform = 'scale(1.12)';
+
+      playHoedownTone(1318.51, 0.25, 'sine', 0.07); // E6 cash-register bell
+      setTimeout(() => playHoedownTone(1975.53, 0.32, 'sine', 0.06), 75); // B6
+      multiplyTab.danceTimers.push(
+        setTimeout(() => {
+          stopLineDance();
+        }, 1250),
+      );
+    }, finishAt),
+  );
 }
 
 /* ================================================================
@@ -1498,13 +1875,29 @@ function markBoardEntries() {
 
 /* Chalkboard lines for Crossroads: one dot product written out step by step. */
 function crossroadsBoardLines(boardContext) {
-  const { A, B, AB, i, j, n, usesSymbols, hideAnswer, a, b, aWithParens, bWithParens, equals } = boardContext;
+  const {
+    A,
+    B,
+    AB,
+    i,
+    j,
+    n,
+    topName,
+    resultSym,
+    usesSymbols,
+    hideAnswer,
+    a,
+    b,
+    aWithParens,
+    bWithParens,
+    equals,
+  } = boardContext;
   const lines = [
     {
       classes: 'small-text',
       html:
         chalkWord(`Entry (${i + 1}, ${j + 1})`, 'chalk-result underlined') +
-        chalkWord(`= Row ${i + 1} of A · Col ${j + 1} of B`, 'chalk-aside'),
+        chalkWord(`= Row ${i + 1} of A · Col ${j + 1} of ${topName}`, 'chalk-aside'),
     },
   ];
   const pairTerms = range(n).map((k) =>
@@ -1529,13 +1922,13 @@ function crossroadsBoardLines(boardContext) {
   } else if (!hideAnswer) {
     lines.push({
       classes: 'indented',
-      html: equals + chalkWord(symbolHTML('c', i, j), 'chalk-result boxed'),
+      html: equals + chalkWord(symbolHTML(resultSym, i, j), 'chalk-result boxed'),
     });
   }
   lines.push({
     classes: 'small-text',
     html: chalkWord(
-      'Paper trick: draw B up-right, A down-left. Every answer lives where its row and column cross.',
+      `Paper trick: draw ${topName} up-right, A down-left. Every answer lives where its row and column cross.`,
       'chalk-takeaway',
     ),
   });
@@ -1544,13 +1937,14 @@ function crossroadsBoardLines(boardContext) {
 
 /* Chalkboard lines for Column mix: Col j of B scaling A's columns into Col j of AB. */
 function columnMixBoardLines(boardContext) {
-  const { A, B, AB, j, m, n, usesSymbols, hideAnswer, a, bWithParens, equals } = boardContext;
+  const { A, B, AB, j, m, n, topName, resultName, topSym, usesSymbols, hideAnswer, a, bWithParens, equals } =
+    boardContext;
   const lines = [
     {
       classes: 'small-text',
       html:
-        chalkWord(`Col ${j + 1} of AB`, 'chalk-result underlined') +
-        chalkWord(`is A times Col ${j + 1} of B:`, 'chalk-aside'),
+        chalkWord(`Col ${j + 1} of ${resultName}`, 'chalk-result underlined') +
+        chalkWord(`is A times Col ${j + 1} of ${topName}:`, 'chalk-aside'),
     },
     {
       html: chalkSum(
@@ -1578,7 +1972,7 @@ function columnMixBoardLines(boardContext) {
       range(n)
         .map(
           (k) =>
-            `<span class="${chalkColorForIndex(k)}">${symbolHTML('a', row, k)}${symbolHTML('b', k, j)}</span>`,
+            `<span class="${chalkColorForIndex(k)}">${symbolHTML('a', row, k)}${symbolHTML(topSym, k, j)}</span>`,
         )
         .join(' + '),
     );
@@ -1608,25 +2002,26 @@ function columnMixBoardLines(boardContext) {
           null,
           'row',
         ) +
-        chalkWord(`← col ${j + 1} of AB`, 'chalk-result'),
+        chalkWord(`← col ${j + 1} of ${resultName}`, 'chalk-result'),
     });
   }
   lines.push({
     classes: 'small-text',
-    html: chalkWord('Same columns of A every time. Only B’s weights change.', 'chalk-takeaway'),
+    html: chalkWord(`Same columns of A every time. Only ${topName}’s weights change.`, 'chalk-takeaway'),
   });
   return lines;
 }
 
 /* Chalkboard lines for Row mix: Row i of A scaling B's rows into Row i of AB. */
 function rowMixBoardLines(boardContext) {
-  const { A, B, AB, i, n, p, usesSymbols, hideAnswer, b, aWithParens, equals } = boardContext;
+  const { A, B, AB, i, n, p, topName, resultName, usesSymbols, hideAnswer, b, aWithParens, equals } =
+    boardContext;
   const lines = [
     {
       classes: 'small-text',
       html:
-        chalkWord(`Row ${i + 1} of AB`, 'chalk-result underlined') +
-        chalkWord(`is Row ${i + 1} of A times B:`, 'chalk-aside'),
+        chalkWord(`Row ${i + 1} of ${resultName}`, 'chalk-result underlined') +
+        chalkWord(`is Row ${i + 1} of A times ${topName}:`, 'chalk-aside'),
     },
     {
       html: chalkSum(
@@ -1674,13 +2069,13 @@ function rowMixBoardLines(boardContext) {
           null,
           'col',
         ) +
-        chalkWord(`← row ${i + 1} of AB`, 'chalk-result'),
+        chalkWord(`← row ${i + 1} of ${resultName}`, 'chalk-result'),
     });
   }
   lines.push({
     classes: 'small-text',
     html: chalkWord(
-      'Row i of A swings vertical beside B: each number says how much of that row to mix.',
+      `Row i of A swings vertical beside ${topName}: each number says how much of that row to mix.`,
       'chalk-takeaway',
     ),
   });
@@ -1689,13 +2084,13 @@ function rowMixBoardLines(boardContext) {
 
 /* Chalkboard lines for Outer layers: how one entry sums across the n rank-1 layers. */
 function outerLayersBoardLines(boardContext) {
-  const { A, B, AB, i, j, n, focusTerm, usesSymbols, hideAnswer, equals } = boardContext;
+  const { A, B, AB, i, j, n, focusTerm, topName, usesSymbols, hideAnswer, equals } = boardContext;
   const lines = [
     {
       classes: 'small-text',
       html:
         chalkWord(`Layer ${focusTerm + 1} of ${n}`, 'chalk-result underlined') +
-        chalkWord(`= Col ${focusTerm + 1} of A × Row ${focusTerm + 1} of B`, 'chalk-aside'),
+        chalkWord(`= Col ${focusTerm + 1} of A × Row ${focusTerm + 1} of ${topName}`, 'chalk-aside'),
     },
   ];
   if (!hideAnswer && !usesSymbols) {
@@ -1750,6 +2145,7 @@ function multiplyBoardLines() {
   const { A, B, AB, view, focusTerm } = multiplyTab;
   const { m, n, p } = multiplySizes();
   const focus = currentFocus();
+  const { topName, resultName, topSym, resultSym } = matrixNames(p);
   const usesSymbols = multiplyTab.display === 'symbols';
   const boardContext = {
     A,
@@ -1761,12 +2157,16 @@ function multiplyBoardLines() {
     n,
     p,
     focusTerm,
+    topName,
+    resultName,
+    topSym,
+    resultSym,
     usesSymbols,
     hideAnswer: multiplyTab.isPracticing && !multiplyTab.answersRevealed && !isFocusedGroupSolved(),
     a: (row, col) => (usesSymbols ? symbolHTML('a', row, col) : A[row][col].toHTML()),
-    b: (row, col) => (usesSymbols ? symbolHTML('b', row, col) : B[row][col].toHTML()),
+    b: (row, col) => (usesSymbols ? symbolHTML(topSym, row, col) : B[row][col].toHTML()),
     aWithParens: (row, col) => (usesSymbols ? symbolHTML('a', row, col) : A[row][col].toHTMLWithParens()),
-    bWithParens: (row, col) => (usesSymbols ? symbolHTML('b', row, col) : B[row][col].toHTMLWithParens()),
+    bWithParens: (row, col) => (usesSymbols ? symbolHTML(topSym, row, col) : B[row][col].toHTMLWithParens()),
     equals: chalkWord('='),
   };
 
@@ -2077,6 +2477,14 @@ function initMultiplyTab() {
     buildMultiplyTab(true);
   });
 
+  // Notation mode: A·B (= AB) | A·X (= B / Ax = b)
+  $('#mul-notation').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    tab.notation = button.dataset.choice;
+    buildMultiplyTab(false);
+  });
+
   // Display mode: Numbers | Symbols
   $('#mul-display').addEventListener('click', (event) => {
     const button = event.target.closest('button');
@@ -2186,6 +2594,7 @@ function initMultiplyTab() {
     tab.lastFlightKey = null;
     paintMultiplyTab(true);
   });
+  $('#mul-line-dance').addEventListener('click', playLineDance);
 
   $('#mul-play').addEventListener('click', toggleSweepAnimation);
   $('#mul-unfold').addEventListener('click', () => {
