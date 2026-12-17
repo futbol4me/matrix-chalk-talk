@@ -197,7 +197,10 @@ function start(savedState) {
   initEquationsTab();
   initPictureTab();
   initDesmosGraphs();
-  $('#scaling-inspiration-replay')?.addEventListener('click', playScalingInspirationFlyover);
+  $('#scaling-inspiration-replay')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(playScalingInspirationFlyover, 250);
+  });
   if (typeof initTelemetry === 'function') initTelemetry();
   buildMultiplyTab(false);
   buildEquationsTab();
