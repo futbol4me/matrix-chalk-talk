@@ -752,8 +752,6 @@ function initOneDesmosBox(box) {
    * CTA back into Multiply and an optional collapsed `<details>` Legacy route.
    */
   if (allNotebookCards) {
-    const legacyTabName = `${tabName}-legacy`;
-    const hasLegacy = graphsForTab(legacyTabName).length > 0;
     const cardsHtml = graphs
       .map((g, idx) => {
         const hasUrl = (g.url || '').trim() !== '';
@@ -775,18 +773,10 @@ function initOneDesmosBox(box) {
       })
       .join('');
 
-    const legacyHtml = hasLegacy
-      ? `<details class="legacy-route-details">` +
-        `<summary class="legacy-route-summary">Legacy route · Original built-in interactive graphs (same two lessons, desktop prototype)</summary>` +
-        `<p class="legacy-route-note">Prefer to stay inside this page? These are the original embedded Desmos prototypes kept during BETA — they teach the same visual arc as the two Notebooks above.</p>` +
-        `<div class="desmos-graphs legacy-desmos-box" data-desmos-tab="${legacyTabName}"></div>` +
-        `</details>`
-      : '';
-
     box.innerHTML =
       `<div class="nb-route-header">` +
-      `<span class="nb-route-pill">Recommended · New BETA route</span>` +
-      `<span class="nb-route-note">Three interactive Desmos Notebooks — explore at your own pace, then return for on-paper practice.</span>` +
+      `<span class="nb-route-pill">Interactive Desmos Notebooks</span>` +
+      `<span class="nb-route-note">Explore at your own pace, then return for on-paper practice.</span>` +
       `</div>` +
       `<div class="desmos-notebook-grid">${cardsHtml}</div>` +
       `<div class="nb-next-banner">` +
@@ -795,8 +785,7 @@ function initOneDesmosBox(box) {
       `<p class="nb-next-copy">Once you have felt what a 2×2 matrix does to space, switch to the Crossroads stage and Paper Drill to build speed for exams.</p>` +
       `</div>` +
       `<a class="btn primary wide-next-tab" href="#multiply">Go to Matrix Multiplication →</a>` +
-      `</div>` +
-      legacyHtml;
+      `</div>`;
 
     /*
      * TRICK: Same-tab navigation to an external Desmos URL immediately unloads
@@ -818,26 +807,6 @@ function initOneDesmosBox(box) {
         if (typeof flushTelemetry === 'function') flushTelemetry(true);
       }
     });
-
-    /*
-     * TRICK: Lazy initialization via the native `<details>` `toggle` event.
-     * We wire up the nested legacy DOM container right away, but we do NOT boot
-     * the heavy Desmos JS calculator inside it until a user actually clicks
-     * "Legacy route" open — keeping initial page load instant on mobile.
-     */
-    const legacyDetails = box.querySelector('.legacy-route-details');
-    const legacyBox = box.querySelector(`[data-desmos-tab="${legacyTabName}"]`);
-    if (legacyDetails && legacyBox) {
-      initOneDesmosBox(legacyBox);
-      legacyDetails.addEventListener('toggle', () => {
-        if (legacyDetails.open) {
-          if (typeof trackEvent === 'function') {
-            trackEvent('legacy_scaling_open', { route: 'legacy' });
-          }
-          loadDesmosGraphs(legacyTabName);
-        }
-      });
-    }
     return;
   }
 

@@ -63,47 +63,20 @@ const DESMOS_GRAPHS = [
     ctaLabel: 'Start Part 3: Turning the Paper →',
     url: 'https://www.desmos.com/notebook/fiveziy4mf/view',
   },
-
-  // ---------- Legacy route (kept collapsed during BETA for comparison) ----------
   {
-    tab: 'scaling-legacy',
-    button: 'Scaling you know',
-    message: String.raw`Click and hold the **red dot**, then drag it left or right.`,
-    beat1AfterDragMessage: String.raw`That was **horizontal scaling**.
-
-See the dashed **unit square**? Click it.`,
-    beatMessages: [
-      String.raw`Click and hold the **red dot**, then drag it left or right.`,
-      String.raw`The "magic" square brings you back to square 1 — and moves the scene forward.
-
-Now you can scale the $x$ and $y$ axes separately. Click and drag either colored dot.`,
-      String.raw`The purple dot can control the scaling of $x$ and $y$ at once!
-
-Try dragging all three dots and notice the differences between your controls.`,
-      String.raw`Now we drop a function onto our coordinate system… I hope you remember how to scale.`,
-      String.raw`Match the dashed gold ellipse.`,
-      String.raw`It doesn't matter what the picture looks like — **you know how to scale.**
-
-Next, click **Matrix scaling** above to let both axes move freely.`,
+    tab: 'scaling',
+    button: 'Bonus: Eigenvectors',
+    badge: 'New · Bonus Notebook',
+    notebookCard: true,
+    title: 'Eigenvectors — Arrows That Stay on Their Line',
+    summary:
+      'Just added bonus notebook: explore which directions only stretch or flip without turning off their line when the grid transforms.',
+    steps: [
+      'Spot vectors that stay on their own span under a 2×2 transformation',
+      'See how eigenvalues measure the stretch factor along those special lines',
+      'Test different matrices and watch invariant directions appear',
     ],
-    localGraph: 'scaling-scene-driver',
-    zoomIntro: {
-      from: 120,
-      to: 13.5,
-      functionTo: 7.2,
-      functionBeat: 4,
-      aspect: 4 / 3,
-      delayMs: 500,
-      durationMs: 2600,
-    },
-    url: '',
-  },
-  {
-    tab: 'scaling-legacy',
-    button: 'Matrix scaling',
-    message: String.raw`Remember our one-way sliders?`,
-    localGraph: 'matrix-scaling-intro',
-    matrixIntro: true,
-    url: '',
+    ctaLabel: 'Open Bonus: Eigenvectors →',
+    url: 'https://www.desmos.com/notebook/1ggk8oixdd/view',
   },
 ];

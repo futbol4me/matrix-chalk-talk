@@ -38,7 +38,7 @@ const run = require('./run.js');
         };
       });
       console.log('scaling 3-notebook deck:', JSON.stringify(deck));
-      if (deck.cardCount !== 3) throw new Error(`Expected 3 notebook cards, got ${deck.cardCount}`);
+      if (deck.cardCount !== 4) throw new Error(`Expected 4 notebook cards, got ${deck.cardCount}`);
       if (!deck.primaryLinks[0] || !deck.primaryLinks[0].includes('/notebook/h2iswxwt58/view')) {
         throw new Error(`Expected Part 1 link to h2iswxwt58/view, got ${deck.primaryLinks[0]}`);
       }
